@@ -480,6 +480,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .args{display:flex;flex-wrap:wrap;gap:6px}.args span{font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--railink)}
 .say blockquote{margin:0;padding:8px 10px;border-left:2px solid var(--line);font-size:13px;color:var(--ink);background:var(--panel);border-radius:0 6px 6px 0}
 .say blockquote footer{font-size:12px;color:var(--mute);margin-top:4px}
+.bsradar{flex:none;display:flex;flex-direction:column;gap:6px}.bsradar svg{max-width:100%;height:auto;overflow:visible}
+.bsnum{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}.bsnum b{font-size:40px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}.bsnum span{color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
@@ -513,7 +515,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="sec" style="align-items:flex-end;padding-bottom:14px"><h1 style="margin:0">Visão geral</h1><div class="pills"><span class="pill">Período <b id="pPer">Últimos 7 dias</b></span><span class="pill">Canal <b id="pCan">Todos</b></span></div></div>
 <div class="kpis" id="kpis"></div>
 
-<div class="card"><header><h2>Brand score</h2><small>saúde da marca no período</small></header><div class="bscard" id="bscore"></div></div>
+
 
 <div class="sec"><h2>Prioridades da semana</h2><a class="lnk" href="#insights">Ver todos os insights →</a></div>
 <div class="prio" id="prio"></div>
@@ -528,7 +530,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </section>
 
 <section class="view" id="v-analises">
-<div class="ph"><div><h1>Análises</h1><p class="sub">Volume, alcance, engajamento e sentimento ao longo do período, e quem mais cita a conta.</p></div><div class="ctl"><button class="btn" type="button" data-toast="Exportando relatório de análises em CSV.">Exportar</button></div></div>
+<div class="ph"><div><h1>Análises</h1><p class="sub">Brand score, volume, alcance, engajamento, tendências e sentimento ao longo do período, e quem mais cita a conta.</p></div><div class="ctl"><button class="btn" type="button" data-toast="Exportando relatório de análises em CSV.">Exportar</button></div></div>
+
+<div class="card"><header><h2>Brand score</h2><small>saúde da marca no período</small></header><div class="bscard" id="bscore"></div></div>
 
 <div class="card"><header><h2>Evolução das métricas</h2><small id="anNote"></small></header>
 <div class="mtabs" id="anTabs" role="tablist"></div>
@@ -1144,10 +1148,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-an]');if(t
 /* ===== Overview: brand score + trending ===== */
 const HASH=[['#FimDaEscala6x1',6840,180,'ig'],['#ContaDeAguaAbusiva',2310,340,'tt'],['#21DiasDeAtivismo',980,60,'ig'],['#TarifaZero',1490,22,'x'],['#VagaNaCreche',540,4,'wa'],['#SaudeNaZL',410,-12,'fb']];
 const renderOv=()=>{const bs=S.crisis?58:71,bd=S.crisis?-9:4;
-const comp=S.crisis?[['Sentimento',52,-14],['Alcance',78,6],['Engajamento',66,2],['Participação na conversa',61,3]]:[['Sentimento',74,5],['Alcance',72,4],['Engajamento',69,3],['Participação na conversa',64,4]];
-const C=2*Math.PI*52,off=C*(1-bs/100);
-$('#bscore').innerHTML=`<div class="bsring"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#ebeef1" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/></svg><div><b>${bs}</b><span>de 100</span></div></div>
-<div class="bsinfo"><div class="bshead">${arw(bd>0?'up':'down',bd>0?'g':'b',Math.abs(bd)+' pts')}<span class="note">vs período anterior · média do segmento: 62</span></div><div class="rows">${comp.map(([k,v,d])=>`<div class="row"><span>${k}</span><div class="bar"><span style="width:${v}%;background:var(--acc)"></span></div><span class="num">${v} ${arw(d>0?'up':'down',d>0?'g':'b',Math.abs(d)+'')}</span></div>`).join('')}</div><p class="note" style="margin:8px 0 0">Índice de 0 a 100 que combina sentimento, alcance, engajamento e participação na conversa.</p></div>`;
+const comp=S.crisis?[['Sentimento',52,-14],['Alcance',78,6],['Engajamento',66,2],['Participação na conversa',61,3],['Crescimento',84,6],['Consistência entre redes',49,-9]]:[['Sentimento',74,5],['Alcance',72,4],['Engajamento',69,3],['Participação na conversa',64,4],['Crescimento',78,6],['Consistência entre redes',58,2]];
+const RA=(vals,R,cx,cy)=>vals.map((v,i)=>{const t=-Math.PI/2+i*2*Math.PI/vals.length;return[cx+Math.cos(t)*R*v/100,cy+Math.sin(t)*R*v/100]});
+const prevV=comp.map(c=>c[1]-c[2]),segV=[60,64,61,58,55,62],cx=180,cy=140,R=100;
+const poly=(v,st)=>`<polygon points="${RA(v,R,cx,cy).map(p=>p.join(',')).join(' ')}" ${st}/>`;
+const rings=[25,50,75,100].map(r=>poly(comp.map(()=>r),`fill="none" stroke="#ebeef1"`)).join('');
+const axes=RA(comp.map(()=>100),R,cx,cy).map(([x,y])=>`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#ebeef1"/>`).join('');
+const lbl=RA(comp.map(()=>116),R,cx,cy).map(([x,y],i)=>`<text x="${x}" y="${y+4}" text-anchor="${Math.abs(x-cx)<2?'middle':x>cx?'start':'end'}" font-size="12" fill="#414552">${({'Participação na conversa':'Participação','Consistência entre redes':'Consistência'})[comp[i][0]]||comp[i][0]}</text>`).join('');
+const dots=RA(comp.map(c=>c[1]),R,cx,cy).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--acc)" stroke="#fff" stroke-width="2"><title>${comp[i][0]}: ${comp[i][1]}</title></circle>`).join('');
+$('#bscore').innerHTML=`<div class="bsradar"><svg viewBox="0 0 360 280" width="360" height="280" role="img" aria-label="Radar do brand score: ${comp.map(c=>c[0]+' '+c[1]).join(', ')}">${rings}${axes}${poly(segV,'fill="none" stroke="#c0c8d2" stroke-width="1.5" stroke-dasharray="4 4"')}${poly(prevV,'fill="none" stroke="#2b2670" stroke-width="1.5" stroke-opacity=".5"')}${poly(comp.map(c=>c[1]),'fill="#635bff" fill-opacity=".14" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"')}${dots}${lbl}</svg><div class="legend" style="justify-content:center"><span class="chip"><span class="sw" style="background:var(--acc)"></span>Atual</span><span class="chip"><span class="sw" style="background:#2b2670;opacity:.5"></span>Período anterior</span><span class="chip"><span class="sw" style="background:#c0c8d2"></span>Média do segmento</span></div></div>
+<div class="bsinfo"><div class="bsnum"><b>${bs}</b><span>de 100</span></div><div class="bshead">${arw(bd>0?'up':'down',bd>0?'g':'b',Math.abs(bd)+' pts')}<span class="note">vs período anterior · média do segmento: 62</span></div><div class="rows">${comp.map(([k,v,d])=>`<div class="row"><span>${k}</span><div class="bar"><span style="width:${v}%;background:var(--acc)"></span></div><span class="num">${v} ${arw(d>0?'up':'down',d>0?'g':'b',Math.abs(d)+'')}</span></div>`).join('')}</div><p class="note" style="margin:8px 0 0">Índice de 0 a 100 que combina sentimento, alcance, engajamento, participação na conversa, crescimento e consistência entre redes.</p></div>`;
 const hx=Math.max(...HASH.map(h=>h[1]));
 $('#hTags').innerHTML=HASH.map((h,i)=>`<div class="row tg" style="cursor:pointer" title="Comparar com a concorrência" onclick="{const k=findCmp('${h[0]}');if(k){cmpK=k;renderCmp()}else{cmpK='geral';renderCmp()}location.hash='adversarios'}"><span class="note">${i+1}</span><span><b>${h[0]}</b><span class="note" style="display:block">${chan(h[3]).n}</span></span><span class="num">${fmt(h[1])}</span><span class="num">${arw(h[2]>=0?'up':'down',h[2]>=0?'g':'b',Math.abs(h[2])+'%')}</span></div>`).join('')};
 
