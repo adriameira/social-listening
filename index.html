@@ -596,8 +596,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:700px){.opx-net{position:static;align-self:flex-end}}
 .opx-mapw .opx-h{align-items:center}.opx-mapw .opx-h>div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .opsearch{max-width:320px;flex:1 1 240px;background:#fff;border:1px solid #d5dbe1;margin:0}
-.opask{width:100%;max-width:860px;margin-top:4px}
-.opchips{justify-content:center;max-width:860px;width:100%;margin-top:2px}
+.opask{width:100%;max-width:none;margin-top:4px}
+.opchips{justify-content:flex-start;width:100%;margin-top:2px}
 .opchips button[aria-checked=true]{border-color:var(--ink);color:var(--ink);background:#fff;font-weight:600}
 .opmf{display:flex;gap:8px;align-items:center;flex:1 1 360px;justify-content:flex-end}
 .opask .gr{font-size:11px;font-weight:600;color:var(--goodtx)}
@@ -608,6 +608,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .opprof input::-webkit-search-cancel-button{display:none}
 .opprof:focus-within{border-style:solid;border-color:var(--acc)}
 .pclear{border:0;background:none;font-size:16px;line-height:1;color:var(--mute);padding:0 2px}
+.oph{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.oph p{margin:0;font-size:14px;font-weight:500}
+.opmeta{font-size:12px;color:var(--mute);margin:4px 0 8px;display:flex;align-items:center;gap:6px}
+.opgv>div{grid-template-columns:3.2em minmax(0,1fr) 6.5em!important}
+.lgd{display:inline-flex;align-items:center;gap:4px;margin-left:6px}.lgd i{width:9px;height:9px;border-radius:2px;display:inline-block}
 </style>
 </head>
 <body>
@@ -756,15 +760,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </form>
 <div class="chipsq opchips" id="opCloud" role="radiogroup" aria-label="Temas em alta"></div>
 </div>
-<div class="opx-find"><span class="eyebrow">Principal achado</span><span id="opFind"></span></div>
 <div class="opgrid">
-<div class="opx-mapw"><div class="opx-h"><div><h2>Mapa</h2><small class="note">cada ponto é um perfil · amplie para ver os atores</small></div><div class="opmf"><label class="pill pillsel">Rede <select id="opNetSel" aria-label="Filtrar mapa por rede"></select></label><form class="pill pillsel opprof" id="opSearch" autocomplete="off" role="search"><label for="opQ">Perfil</label><input id="opQ" type="search" list="opQL" placeholder="Todos"><datalist id="opQL"></datalist><button type="button" class="pclear" id="opQX" aria-label="Limpar filtro de perfil" hidden>×</button></form></div></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
+<div class="opx-mapw"><div class="opx-h"><div><h2>Mapa</h2></div><div class="opmf"><label class="pill pillsel">Rede <select id="opNetSel" aria-label="Filtrar mapa por rede"></select></label><form class="pill pillsel opprof" id="opSearch" autocomplete="off" role="search"><label for="opQ">Perfil</label><input id="opQ" type="search" list="opQL" placeholder="Todos"><datalist id="opQL"></datalist><button type="button" class="pclear" id="opQX" aria-label="Limpar filtro de perfil" hidden>×</button></form></div></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
 <div><div class="opx-h"><h2>Grupos de opinião</h2><small class="note">clique para destacar</small></div><div class="opme" id="opMe"></div><div class="opgroups" id="opGroups"></div></div>
 </div>
 <div class="opx-sec"><div class="opx-h"><h2>Quem está ganhando em cada rede</h2><small class="note">divisão dos perfis entre os grupos · clique para filtrar</small></div><div class="scroll"><table id="opWin"></table></div></div>
-<div class="opx-sec"><div class="opx-h"><h2>Consenso e divergência</h2><small class="note"><span style="color:#006908">■ concordo</span> <span style="color:#b3093c">■ discordo</span> ■ passo</small></div>
-<div class="grid2 even opcd"><div><h3 class="opx-h3">Consenso <span class="note">apoio em todos os grupos</span></h3><div id="opCons"></div></div><div><h3 class="opx-h3">Divergência <span class="note">afirmações que dividem os grupos</span></h3><div id="opDiv"></div></div></div></div>
-<details class="opx-sec opx-all"><summary><h2 style="display:inline">Todas as afirmações</h2> <small class="note" id="opAllN"></small></summary><div class="scroll" style="margin-top:10px"><table id="opAll"></table></div></details>
+<div class="opx-sec"><div class="opx-h"><h2>Consenso e divergência</h2><small class="note">como os perfis de cada grupo falam de cada ideia nas redes · <span class="lgd"><i style="background:#228403"></i>a favor</span> <span class="lgd"><i style="background:#df1b41"></i>contra</span></small></div>
+<div class="grid2 even opcd"><div><h3 class="opx-h3">Consenso <span class="note">ideias que todos os grupos defendem</span></h3><div id="opCons"></div></div><div><h3 class="opx-h3">Divergência <span class="note">ideias que dividem os grupos</span></h3><div id="opDiv"></div></div></div></div>
+<details class="opx-sec opx-all"><summary><h2 style="display:inline">Todas as ideias</h2> <small class="note" id="opAllN"></small></summary><div class="scroll" style="margin-top:10px"><table id="opAll"></table></div></details>
 </div>
 
 </section>
@@ -1485,7 +1488,10 @@ const opRnd=seed=>{let x=seed;return()=>{x=(x*9301+49297)%233280;return x/233280
 const opGauss=r=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const avgAg=st=>{const D=OP[opK];return Math.round(st[1].reduce((a,v,i)=>a+v*D.g[i][2],0)/100)};
 const voteBar=(ag,dis)=>`<div class="opvb"><span class="ag" style="width:${ag}%"></span><span class="ds" style="width:${dis}%"></span><span class="ps" style="width:${Math.max(0,100-ag-dis)}%"></span></div>`;
-const stRow=st=>{const D=OP[opK];return`<div class="opst"><p>${esc(st[0])}<span class="note">${st[3]}</span></p><div class="opgv">${D.g.map((g,i)=>`<div class="${opSel!=null&&opSel!==i?'dim':''}"><span class="gl"><span class="sw" style="background:${GCOL[i]}"></span>${g[0]}</span>${voteBar(st[1][i],st[2][i])}<span class="num">${st[1][i]}%</span></div>`).join('')}</div></div>`};
+const fav=(st,i)=>Math.round(st[1][i]/Math.max(1,st[1][i]+st[2][i])*100);
+const stNet=st=>(st[3].split('· ')[1]||'').trim();
+const stMent=st=>{const D=OP[opK],i=D.s.indexOf(st);return Math.round(D.v*(0.05+0.035*((i*7)%5))/10)*10};
+const stRow=st=>{const D=OP[opK],c=CH.find(x=>x.n===stNet(st)||x.n.startsWith(stNet(st)+' ')),net=c?c.n:stNet(st);return`<div class="opst"><div class="oph"><p>${esc(st[0])}</p><span class="num note">${fmt(stMent(st))} menções</span></div><div class="opmeta">Circula mais no ${c?`<span class="chip"><span class="sw" style="background:${c.c}"></span>${net}</span>`:net}</div><div class="opgv">${D.g.map((g,i)=>{const f=fav(st,i);return`<div class="${opSel!=null&&opSel!==i?'dim':''}"><span class="gl"><span class="sw" style="background:${GCOL[i]}"></span>${g[0]}</span><div class="opvb"><span class="ag" style="width:${f}%"></span><span class="ds" style="width:${100-f}%"></span></div><span class="num">${f}% a favor</span></div>`}).join('')}</div></div>`};
 const opShares=()=>{const D=OP[opK];return opNet==='all'?D.g.map(g=>g[2]):D.net[opNet].slice(0,D.g.length)};
 /* zoom do mapa de opiniões */
 const OPW=960,OPH=400;let opZ={x:0,y:0,w:OPW,h:OPH},opActor=null;
@@ -1546,8 +1552,8 @@ const cons=D.s.filter(st=>Math.min(...st[1])>=55).sort((a,b)=>Math.min(...b[1])-
 const div=D.s.filter(st=>Math.max(...st[1])-Math.min(...st[1])>=45).sort((a,b)=>(Math.max(...b[1])-Math.min(...b[1]))-(Math.max(...a[1])-Math.min(...a[1])));
 $('#opCons').innerHTML=cons.length?cons.map(stRow).join(''):'<p class="note">Nenhuma afirmação com apoio em todos os grupos ainda.</p>';
 $('#opDiv').innerHTML=div.map(stRow).join('');
-$('#opAllN').textContent='concordo · discordo · passo, por grupo · '+D.s.length+' afirmações';
-$('#opAll').innerHTML=`<thead><tr><th>Afirmação</th><th>Origem</th><th class="num">Apoio geral</th>${D.g.map((g,i)=>`<th class="num"><span class="sw" style="background:${GCOL[i]};display:inline-block;margin-right:4px"></span>Grupo ${g[0]}</th>`).join('')}<th>Tipo</th></tr></thead><tbody>${D.s.map(st=>{const c=Math.min(...st[1])>=55,d=Math.max(...st[1])-Math.min(...st[1])>=45;return`<tr><td>${esc(st[0])}</td><td class="note" style="white-space:nowrap">${st[3]}</td><td class="num">${avgAg(st)}%</td>${st[1].map(v=>`<td class="num">${v}%</td>`).join('')}<td>${c?'<span class="st st-g">Consenso</span>':d?'<span class="st st-b">Divergência</span>':'<span class="st st-n">Misto</span>'}</td></tr>`}).join('')}</tbody>`;
+$('#opAllN').textContent='% dos perfis de cada grupo que falam a favor da ideia · '+D.s.length+' afirmações';
+$('#opAll').innerHTML=`<thead><tr><th>Ideia</th><th>Circula mais no</th><th class="num">Menções</th>${D.g.map((g,i)=>`<th class="num"><span class="sw" style="background:${GCOL[i]};display:inline-block;margin-right:4px"></span>Grupo ${g[0]}</th>`).join('')}<th>Tipo</th></tr></thead><tbody>${D.s.map(st=>{const c=Math.min(...st[1])>=55,d=Math.max(...st[1])-Math.min(...st[1])>=45;return`<tr><td>${esc(st[0])}</td><td style="white-space:nowrap">${(CH.find(x=>x.n===stNet(st)||x.n.startsWith(stNet(st)+' '))||{n:stNet(st)}).n}</td><td class="num">${fmt(stMent(st))}</td>${D.g.map((g,i)=>`<td class="num">${fav(st,i)}%</td>`).join('')}<td>${c?'<span class="st st-g">Consenso</span>':d?'<span class="st st-b">Divergência</span>':'<span class="st st-n">Misto</span>'}</td></tr>`}).join('')}</tbody>`;
 renderVote()};
 const renderVote=()=>{const D=OP[opK],st=D.s[opVoteI%D.s.length];
 $('#opVote').innerHTML=`<div class="vcard"><span class="note">${esc(D.t)} · afirmação ${opVoteI%D.s.length+1} de ${D.s.length}</span><p class="vq">${esc(st[0])}</p><div class="vbtns"><button type="button" class="btn vy" data-vote="ag">Concordo</button><button type="button" class="btn vn" data-vote="ds">Discordo</button><button type="button" class="btn" data-vote="ps">Passo / não sei</button></div><p class="note">Participantes também podem escrever uma nova afirmação; ela entra para votação depois de moderada.</p></div>`};
