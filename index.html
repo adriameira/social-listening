@@ -488,78 +488,132 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .bsnum{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}.bsnum b{font-size:40px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}.bsnum span{color:var(--mute);font-size:14px}
 .hi{margin:0;min-height:1.2em}.hi .caret{display:inline-block;width:2px;height:.9em;background:var(--acc);margin-left:3px;vertical-align:-.08em;animation:blink 1s step-end infinite}@keyframes blink{50%{opacity:0}}
 
-/* ===== Mix Stripe × Shopify ===== */
-:root{--page:#f1f1f1;--sidebar:#ebebeb;--ink:#303030;--mute:#616161;--line:#e3e3e3;--panel:#f7f7f7;--card-sh:0 0 0 1px rgb(0 0 0/.07),0 1px 0 rgb(0 0 0/.06),0 2px 4px -2px rgb(0 0 0/.06)}
-body{background:var(--page);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
-h1,h2,h3{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
-.app{grid-template-columns:240px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr)}
-.top{grid-column:1/-1;position:static;background:#1a1a1a;border:0;padding:0 16px 0 20px;height:56px;display:flex;align-items:center;gap:16px;color:#e3e3e3}
-.top .brand{color:#fff;padding:0;font-size:17px;letter-spacing:-.01em;width:204px;flex:none;display:flex;align-items:center;gap:8px}
-.top .brand::before{content:"";width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#7a73ff,#635bff);box-shadow:inset 0 -1px 0 rgb(0 0 0/.25)}
-.top .search{flex:1 1 auto;max-width:520px;margin:0 auto;background:#303030;border:1px solid #4a4a4a;border-radius:10px;color:#b5b5b5;min-height:36px}
-.top .search input{color:#fff}.top .search input::placeholder{color:#a3a3a3}
-.top .search:focus-within{border-color:#8a8a8a;background:#3a3a3a}
-.top select{background:#303030;color:#f1f1f1;border:1px solid #4a4a4a;border-radius:8px;min-height:32px}
-.rail{background:var(--sidebar);border-right:0;padding:12px 10px}
-.rail a{color:#303030;border-radius:8px;font-weight:550}
-.rail a svg{color:#4a4a4a}
-.rail a:hover{background:#e3e3e3}
-.rail a[aria-current=page]{background:#fafafa;color:#1a1a1a;font-weight:650;box-shadow:0 1px 0 rgb(0 0 0/.05)}
-.rail a[aria-current=page] svg{color:var(--acc)}
-.rail .grp{color:#616161}
-.rail .who{border-top:1px solid #d4d4d4}
+
+/* ===== Identidade suave (ref. SETO) ===== */
+:root{--page:#f4f4f3;--ink:#121316;--mute:#6b6f76;--line:#ebebea;--panel:#f7f7f6;--railink:#4a4d55;--card-sh:0 1px 2px rgb(16 17 20/.04),0 0 0 1px rgb(16 17 20/.05);--grad:linear-gradient(135deg,#f9c7a8 0%,#d9c3f0 50%,#b8c4f5 100%)}
+html,body{height:100%}
+body{background:linear-gradient(172deg,#c9ced3 0%,#dcdcdc 38%,#ecd9cf 70%,#f39a78 100%) fixed;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+h1,h2,h3{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--ink)}
+.app{margin:20px;height:calc(100vh - 40px);border-radius:28px;overflow:hidden;background:var(--page);box-shadow:0 30px 60px -30px rgb(60 40 30/.35),0 0 0 1px rgb(255 255 255/.6) inset;grid-template-columns:248px minmax(0,1fr);grid-template-rows:none}
+.rail{background:#f1f1f0;border-right:1px solid #e6e6e5;padding:22px 16px 16px}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px/1 Inter,-apple-system,sans-serif;letter-spacing:-.02em;color:var(--ink);padding:4px 10px 22px}
+.brand .logo{width:24px;height:24px;border-radius:50%;background:#121316;position:relative;overflow:hidden}
+.brand .logo::after{content:"";position:absolute;inset:7px 0;background:#f1f1f0;border-radius:2px;transform:skewX(-20deg)}
+.rail a{color:var(--railink);font-weight:500;border-radius:999px;padding:9px 14px;min-height:40px;gap:12px}
+.rail a svg{color:#121316;width:18px;height:18px}
+.rail a:hover{background:rgb(255 255 255/.6)}
+.rail a[aria-current=page]{background:#fff;color:var(--ink);font-weight:650;box-shadow:0 1px 2px rgb(0 0 0/.05),0 4px 12px -6px rgb(0 0 0/.12)}
+.rail a[aria-current=page] svg{color:#121316}
+.rail .new{background:#121316;color:#fff;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;font-size:11px}
+.rail .grp{color:var(--ink);font-weight:650;font-size:14px;padding:22px 14px 8px}
+.who{margin-top:auto;background:linear-gradient(160deg,#c3c9cf,#aab2ba);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;color:#fff;border:0}
+.who .me{display:flex;align-items:center;gap:10px}.who .av{width:38px;height:38px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:700;color:#5a3d2b;box-shadow:0 0 0 2px rgb(255 255 255/.6)}
+.who b{display:block;font-size:14px}.who small{display:block;font-size:12px;opacity:.85}
+.who select{width:100%;border-radius:999px;background:rgb(255 255 255/.25);color:#fff;border:1px solid rgb(255 255 255/.45);min-height:34px;padding:0 12px}
+.who select option{color:#121316}
+.who .demo{font-size:11px;opacity:.85}
 main{background:var(--page)}
-.view{max-width:1240px;margin:0 auto;width:100%;box-sizing:border-box;padding-top:24px}
-.card,.kpi,.callout,.callout.big,.callout.ins,.pcard,.dcol,.say,.pv{background:#fff;border:0!important;border-radius:12px;box-shadow:var(--card-sh)}
-.say.me{box-shadow:0 0 0 2px var(--acc),0 1px 0 rgb(0 0 0/.06)}
-.pcard:hover,.kpi:hover{box-shadow:0 0 0 1px rgb(0 0 0/.1),0 4px 10px -4px rgb(0 0 0/.15)}
-.cprev{background:var(--panel);border-radius:12px}
+.top{position:sticky;top:0;background:rgb(244 244 243/.85);backdrop-filter:blur(8px);border-bottom:0;padding:16px max(2.5vw,20px)}
+.search{background:#fff;border:1px solid #e3e3e2;border-radius:999px;min-height:40px;padding:0 16px;max-width:360px;box-shadow:0 1px 2px rgb(0 0 0/.03)}
+.top select{border-radius:999px;background:#fff;border:1px solid #e3e3e2;min-height:40px;padding:0 14px}
+.view{max-width:1240px;padding-top:8px}
+.card,.kpi,.callout,.callout.big,.callout.ins,.pcard,.dcol,.say,.pv{background:#fff;border:0!important;border-radius:20px;box-shadow:var(--card-sh)}
+.card{padding:20px 22px}
+.kpi{padding:18px 20px}
+.say.me{box-shadow:0 0 0 2px #121316}
+.pcard:hover,.kpi:hover{box-shadow:0 1px 2px rgb(0 0 0/.05),0 12px 24px -12px rgb(0 0 0/.18)}
+.cprev{background:var(--panel);border-radius:18px}
 .ph,.sec{border-bottom:0!important;padding-bottom:0!important}
-.sec h2,.card header h2{font-weight:650}
-h1{font-weight:700;letter-spacing:-.02em}
-.btn{border-radius:8px;border:0;background:#fff;color:#303030;font-weight:600;box-shadow:inset 0 0 0 1px #d4d4d4,inset 0 -1px 0 #b5b5b5;min-height:32px}
-.btn:hover{background:#f7f7f7}
-.btn:active{box-shadow:inset 0 1px 2px rgb(0 0 0/.2)}
-.btn.pri{background:linear-gradient(180deg,#7a73ff 0%,#635bff 100%);color:#fff;box-shadow:inset 0 -1px 0 rgb(0 0 0/.3),inset 0 1px 0 rgb(255 255 255/.25),0 1px 2px rgb(0 0 0/.15)}
-.btn.pri:hover{background:linear-gradient(180deg,#6e66ff 0%,#5248f0 100%)}
-.st,.delta,.badge{border-radius:8px;padding:2px 8px;font-weight:550}
-.st-g,.delta.g{background:#cdfee1;color:#0c5132}
-.st-b,.delta.b{background:#fed1d7;color:#8e0b21}
-.st-n,.delta.n{background:#e3e3e3;color:#303030}
-.st-p{background:#e0f0ff;color:#00527c}.st-y{background:#ffef9d;color:#4f4700}
-.badge.acc{background:#ece9ff;color:var(--acc)}
-.pill{border:0;background:#fff;box-shadow:inset 0 0 0 1px #d4d4d4;border-radius:8px}
-th{background:#f7f7f7!important;color:#616161;font-weight:550}
-.scroll{border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
-.mtabs,.segc,.mtabs2,#audTabs{border-radius:10px}
-.segc button[aria-pressed=true],.mtabs2 button[aria-selected=true]{background:#1a1a1a;color:#fff}
-.mtabs button[aria-selected=true]{background:#f7f7f7}
-input[type=text],input[type=search]:not(.top input),input[type=datetime-local],.cform select,textarea{border-radius:8px!important;border-color:#8a8a8a33}
-.search:not(.top .search){background:#fff;box-shadow:inset 0 0 0 1px #d4d4d4;border-radius:8px}
-.netc{border-radius:8px}
-.dcol header{background:#fafafa;border-radius:12px 12px 0 0}
-.deck{height:calc(100vh - 176px)}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px auto minmax(0,1fr)}.top .brand{width:auto}.top .ctl{display:none}}
+h1{font-weight:700;letter-spacing:-.025em}
+.hi{font-size:clamp(30px,3.2vw,40px)!important;display:flex;align-items:center;gap:12px}
+.spark{width:34px;height:34px;flex:none;background:conic-gradient(from 45deg,#f9c7a8,#d9c3f0,#b8c4f5,#f6b38f,#f9c7a8);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.9 6.2 5.8 11.1 12 12-6.2.9-11.1 5.8-12 12-.9-6.2-5.8-11.1-12-12C6.2 11.1 11.1 6.2 12 0z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.9 6.2 5.8 11.1 12 12-6.2.9-11.1 5.8-12 12-.9-6.2-5.8-11.1-12-12C6.2 11.1 11.1 6.2 12 0z'/%3E%3C/svg%3E") center/contain no-repeat}
+.sec h2,.card header h2{font-weight:650;letter-spacing:-.01em}
+.btn{border-radius:999px;border:1px solid #e3e3e2;background:#fff;color:var(--ink);font-weight:600;min-height:36px;padding:0 16px;box-shadow:0 1px 2px rgb(0 0 0/.04)}
+.btn:hover{background:#fafafa}
+.btn.pri{background:linear-gradient(180deg,#2a2c31,#0d0e11);color:#fff;border-color:#0d0e11;box-shadow:0 1px 0 rgb(255 255 255/.12) inset,0 6px 14px -6px rgb(0 0 0/.45)}
+.btn.pri:hover{background:linear-gradient(180deg,#34363c,#16171b)}
+.st,.delta,.badge{border-radius:999px;padding:2px 9px;font-weight:550}
+.st-g,.delta.g{background:#e3f6e8;color:#1d6b3a}
+.st-b,.delta.b{background:#fde7e3;color:#a3311d}
+.st-n,.delta.n{background:#eeeeed;color:#3d4047}
+.st-p{background:#eaeefd;color:#3349a8}.st-y{background:#fff3d6;color:#7a5200}
+.badge.acc{background:#f1ecfd;color:#5b44c9}
+.pill{border:1px solid #e3e3e2;background:#fff;border-radius:999px}
+th{background:var(--panel)!important;color:var(--mute);font-weight:550}
+.scroll{border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.mtabs{border-radius:16px}
+.segc,.mtabs2,#audTabs{border-radius:999px;border:1px solid #e3e3e2;background:#fff;padding:3px;gap:2px}
+.segc button,.mtabs2 button,#audTabs button{border:0!important;border-radius:999px;background:transparent}
+.segc button[aria-pressed=true],.mtabs2 button[aria-selected=true],#audTabs button[aria-selected=true]{background:#121316;color:#fff}
+.mtabs button[aria-selected=true]{background:var(--panel);border-bottom-color:#121316}
+.mtabs button[aria-selected=true] span:first-child{color:var(--ink)}
+input[type=text],input[type=datetime-local],.cform select{border-radius:12px!important;border-color:#e3e3e2!important;min-height:40px!important}
+textarea{border-radius:14px!important;border-color:#e3e3e2!important}
+.search:not(.top .search){background:#fff;border:1px solid #e3e3e2;border-radius:999px}
+.netc{border-radius:999px!important;border-color:#e3e3e2!important;padding:6px 12px!important}
+.netc:has(input:checked){border-color:#121316!important;background:#fff}
+.netc input{accent-color:#121316}
+#addCol,.ph .ctl select{border-radius:999px;border:1px solid #e3e3e2;background:#fff;padding:0 14px}
+.dcol header{background:#fafaf9;border-radius:20px 20px 0 0}
+.dit:hover{background:#fafaf9}
+.lnk{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c9c9c9}
+.lnk:hover{text-decoration-color:var(--ink)}
+.eyebrow{color:#a05a3a}
+.pcard .imp{color:#a05a3a}
+.pcard .due::before{background:#f39a78}
+.mtabs2 button+button{border-left:0!important}
+.segc button+button{border-left:0!important}
+@media(max-width:760px){.app{margin:0;height:100vh;border-radius:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.who{display:none}}
+.ask{background:#fff;border-radius:22px;box-shadow:var(--card-sh);padding:14px 14px 12px 18px;display:flex;flex-direction:column;gap:10px}
+.ask:focus-within{box-shadow:0 0 0 2px #121316,0 8px 24px -12px rgb(0 0 0/.25)}
+.askrow{display:flex;align-items:center;gap:10px}
+.askrow input{flex:1;border:0!important;outline:0;font-size:16px;background:transparent;min-height:32px!important;padding:0;color:var(--ink);box-shadow:none}
+.askbar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.chipsq{display:flex;flex-wrap:wrap;gap:6px}
+.chipsq button{border:1px solid #e3e3e2;background:#fafaf9;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--railink);cursor:pointer}
+.chipsq button:hover{background:#fff;border-color:#c9c9c9;color:var(--ink)}
+.send{width:38px;height:38px;flex:none;border-radius:50%;border:0;background:linear-gradient(180deg,#2a2c31,#0d0e11);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 14px -6px rgb(0 0 0/.5)}
+.spark.sm{width:20px;height:20px}
+.aibtn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;border:0;background:linear-gradient(180deg,#2a2c31,#0d0e11);color:#fff;font-weight:600;padding:0 16px;min-height:40px;cursor:pointer;white-space:nowrap}
+.aibtn kbd{font:inherit;font-size:11px;opacity:.6;border:1px solid rgb(255 255 255/.3);border-radius:5px;padding:0 5px}
+.aip{position:fixed;top:32px;right:32px;bottom:32px;width:min(420px,calc(100vw - 64px));background:#fff;border-radius:24px;box-shadow:0 30px 60px -20px rgb(0 0 0/.3),0 0 0 1px rgb(0 0 0/.05);display:flex;flex-direction:column;z-index:40;overflow:hidden}
+.aip[hidden]{display:none}
+.aip>header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 12px}
+.aip>header div{display:flex;align-items:center;gap:10px}.aip>header h2{font-size:18px;font-weight:700}
+.aip .x{width:36px;height:36px;border-radius:50%;border:0;background:#f1f1f0;font-size:20px;cursor:pointer;color:var(--ink)}
+.thread{flex:1;overflow-y:auto;padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px}
+.msg{font-size:14px;line-height:1.5;max-width:100%}
+.msg p{margin:0 0 8px}.msg ul{margin:0 0 8px;padding-left:18px}.msg li{margin-bottom:4px}
+.msg.u{align-self:flex-end;background:#121316;color:#fff;padding:9px 14px;border-radius:18px 18px 4px 18px;max-width:85%}
+.msg.a{background:var(--panel);padding:12px 14px;border-radius:18px 18px 18px 4px}
+.msg .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}.msg .lnk{margin:0;font-size:13px}
+.btn.sm{min-height:32px;padding:0 14px;font-size:13px}
+.typing{display:flex;gap:4px;width:fit-content}.typing span{width:7px;height:7px;border-radius:50%;background:#9a9da3;animation:dot 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.ask.in{margin:0 14px 14px;border-radius:20px;background:var(--panel);box-shadow:none;border:1px solid #e3e3e2}
+@media(prefers-reduced-motion:reduce){.typing span{animation:none}}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="top" id="top"><div class="brand">Escuta</div>
+<nav class="rail" aria-label="Seções">
+<div class="brand"><i class="logo" aria-hidden="true"></i>Escuta</div>
+<a href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Overview</a><a href="#analises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Análises</a><a href="#insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Insights <span class="new">4</span></a><a href="#mencoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Menções</a><a href="#audiencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.8 2.8 2.7 3 5.5"/></svg>Audiência e perfis</a><a href="#campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7v16L3 13z"/><path d="M7 12v6h4"/></svg>Campanhas</a>
+<div class="grp">Produtos</div><a href="#pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Pautas</a><a href="#raio-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Raio-X</a><a href="#adversarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V10M11 17V4M16 17v-5M21 17V8"/></svg>Comparativo</a>
+<div class="who"><div class="me"><span class="av" aria-hidden="true">C</span><span><b>Camila</b><small>Mandato parlamentar · SP</small></span></div><label for="acct" class="sr">Conta</label><select id="acct"><option>Mandato parlamentar · SP</option><option disabled>Marca de varejo (em breve)</option><option disabled>Prefeitura (em breve)</option><option disabled>Criador de conteúdo (em breve)</option></select><span class="demo">Exemplo de uso · dados simulados</span></div>
+</nav>
+<main>
+<div class="top" id="top">
 <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Pesquisar menções, pautas, perfis" aria-label="Pesquisar"></label>
 
 <div class="ctl">
+<button type="button" class="aibtn" id="aiBtn" aria-label="Perguntar à IA"><span class="spark sm" aria-hidden="true"></span>Pergunte à IA <kbd>⌘K</kbd></button>
 <label for="per" class="sr">Período</label>
 <select id="per"><option value="1">Últimas 24 h</option><option value="6.2" selected>Últimos 7 dias</option><option value="24">Últimos 30 dias</option></select>
 <label for="can" class="sr">Canal</label>
 <select id="can"><option value="">Todos</option></select>
 </div>
 </div>
-<nav class="rail" aria-label="Seções">
-<a href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Overview</a><a href="#analises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Análises</a><a href="#insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Insights <span class="new">4</span></a><a href="#mencoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Menções</a><a href="#audiencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.8 2.8 2.7 3 5.5"/></svg>Audiência e perfis</a><a href="#campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7v16L3 13z"/><path d="M7 12v6h4"/></svg>Campanhas</a>
-<div class="grp">Produtos</div><a href="#pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Pautas</a><a href="#raio-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Raio-X</a><a href="#adversarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V10M11 17V4M16 17v-5M21 17V8"/></svg>Comparativo</a>
-<div class="who"><label for="acct" style="display:block;margin-bottom:4px">Conta</label><select id="acct" style="width:100%;background:transparent;color:inherit;border-color:var(--line)"><option>Mandato parlamentar · SP</option><option disabled>Marca de varejo (em breve)</option><option disabled>Prefeitura (em breve)</option><option disabled>Criador de conteúdo (em breve)</option></select><span style="display:block;margin-top:6px">Exemplo de uso · dados simulados</span></div>
-</nav>
-<main>
 
 <div class="view" style="display:flex;padding-bottom:0"><div class="banner" id="banner" role="alert"><span><b>Pico de menções:</b> <span id="banTxt"></span></span><span class="ctl"><a class="btn" href="#mencoes" style="display:inline-flex;align-items:center;text-decoration:none">Ver menções</a><button class="btn" id="banX" type="button">Dispensar</button></span></div></div>
 
@@ -568,7 +622,12 @@ input[type=text],input[type=search]:not(.top input),input[type=datetime-local],.
 
 
 
-<div class="sec" style="align-items:flex-end;padding-bottom:14px"><h1 class="hi" id="hi" aria-label="Olá, Camila!">Olá, Camila!</h1><div class="pills"><span class="pill">Período <b id="pPer">Últimos 7 dias</b></span><span class="pill">Canal <b id="pCan">Todos</b></span></div></div>
+<div class="sec" style="align-items:flex-end;padding-bottom:14px"><h1 class="hi" id="hi"><span class="spark" aria-hidden="true"></span>Olá, Camila!</h1><div class="pills"><span class="pill">Período <b id="pPer">Últimos 7 dias</b></span><span class="pill">Canal <b id="pCan">Todos</b></span></div></div>
+<form class="ask" id="askHome" autocomplete="off">
+<label for="askIn" class="sr">Pergunte à IA sobre sua conta</label>
+<div class="askrow"><span class="spark sm" aria-hidden="true"></span><input id="askIn" type="text" placeholder="Pergunte qualquer coisa sobre sua conta, sua audiência ou a concorrência…"></div>
+<div class="askbar"><div class="chipsq" id="askSug"></div><button type="submit" class="send" aria-label="Enviar pergunta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+</form>
 <div class="kpis" id="kpis"></div>
 
 
@@ -764,6 +823,11 @@ input[type=text],input[type=search]:not(.top input),input[type=datetime-local],.
 </form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
+<aside class="aip" id="aip" aria-label="Assistente de IA" hidden>
+<header><div><span class="spark sm" aria-hidden="true"></span><h2>Assistente Escuta</h2></div><button type="button" class="x" id="aipX" aria-label="Fechar assistente">×</button></header>
+<div class="thread" id="thread" aria-live="polite"></div>
+<form class="ask in" id="askPanel" autocomplete="off"><label for="askIn2" class="sr">Sua pergunta</label><div class="askrow"><input id="askIn2" type="text" placeholder="Pergunte qualquer coisa…"></div><div class="askbar"><span class="note">Respostas com base nos dados da conta · simulado</span><button type="submit" class="send" aria-label="Enviar pergunta"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form>
+</aside>
 <script>
 {
 const $=s=>document.querySelector(s)||document.createElement('div');
@@ -1320,6 +1384,31 @@ $('#cmpQ').addEventListener('change',e=>{const k=findCmp(e.target.value);if(k){c
 $('#cmpQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.dispatchEvent(new Event('change'))});
 renderCmp();
 
+/* ===== Assistente de IA ===== */
+const SUG=['O que mais cresceu hoje?','Como está meu sentimento?','Onde devo publicar sobre a 6x1?','Como estou frente à concorrência?','Quem é minha audiência no TikTok?'];
+const go=h=>`<a class="lnk" href="#${h[0]}" data-close-ai>${h[1]} →</a>`;
+const AIR=[
+[/cresc|em alta|trend|subiu|hoje/i,()=>`<p>O tema que mais cresceu nas últimas 24 h foi <b>Conta de água / Sabesp</b>: <b>+340%</b>, 2.310 menções, com 78% de tom negativo. Surgiu no TikTok e se espalhou para X e WhatsApp.</p><p>Em seguida vêm <b>#FimDaEscala6x1</b> (+180%, majoritariamente positivo) e <b>#21DiasDeAtivismo</b> (+60%).</p><div class="acts">${go(['analises','Ver tópicos em alta'])}<button type="button" class="btn pri sm" data-iact="agua" data-close-ai>Responder sobre a conta de água</button></div>`],
+[/sentiment|tom |humor|positiv|negativ|reputa|brand/i,()=>`<p>O saldo de sentimento está em <b>+40</b> (58% positivo, 18% negativo), 6 pontos acima do período anterior. O brand score é <b>71 de 100</b>, acima da média do segmento (62).</p><p>O negativo se concentra na pauta da água; o positivo vem da 6x1. A emoção mais frequente é <b>alegria</b> (24%), mas <b>raiva</b> (17%) puxa o X para baixo (saldo +12).</p><div class="acts">${go(['analises','Abrir análise de sentimento'])}</div>`],
+[/onde|qual rede|publicar|postar|posicionar|6x1|escala/i,()=>`<p>Para a <b>6x1</b>, publique no <b>Instagram</b> e no <b>TikTok</b>: são as redes com saldo mais alto no tema (+71 e +52) e com público de 16 a 34 anos.</p><ul><li><b>Instagram:</b> carrossel com histórias reais, às 19h.</li><li><b>TikTok:</b> vídeo curto com gancho nos 3 primeiros segundos, às 21h.</li><li><b>Evite o X</b> para essa pauta: lá o argumento contrário (custo para o pequeno negócio) domina.</li></ul><div class="acts"><button type="button" class="btn pri sm" data-iact="camp6x1" data-close-ai>Criar campanha</button>${go(['insights','Ver insights'])}</div>`],
+[/concorr|compar|parlamentar|advers|pares|oposi/i,()=>`<p>Você tem <b>28% da conversa</b> entre as 4 contas, em 2º lugar em volume. Cresce mais rápido que todos (<b>+32%</b>), mas o <b>Parlamentar B</b> lidera (40%) com a pauta de segurança.</p><p>Na <b>6x1</b> você domina (57% da conversa). Na <b>tarifa zero</b> quem lidera é o Parlamentar A, e em <b>segurança</b> você não aparece.</p><div class="acts">${go(['adversarios','Abrir comparativo'])}</div>`],
+[/audi[eê]ncia|p[uú]blico|quem|idade|g[eê]nero|renda|tiktok/i,()=>`<p>No geral, sua audiência é <b>61% feminina</b>, concentrada entre <b>25 e 34 anos</b> (33%), com renda de até 5 salários mínimos (79%) e maioria CLT (44%).</p><p>No <b>TikTok</b> ela é bem mais jovem: <b>49% têm de 16 a 24 anos</b>, e 31% são estudantes. É a rede com maior engajamento (8,7%).</p><div class="acts">${go(['audiencia','Abrir audiência'])}</div>`],
+[/campanha|agendar|criar/i,()=>`<p>Você tem <b>2 campanhas ativas</b>. A de melhor resultado é <b>Fim da escala 6x1 — audiência pública</b>: 4.210 menções, 1,3 mi de alcance e saldo +52.</p><p>A campanha <b>Conta de água: o que fazer</b> está com saldo −8: vale ajustar a mensagem para responder à cobrança por ação concreta.</p><div class="acts">${go(['campanhas','Abrir campanhas'])}</div>`],
+[/men[cç][aã]o|mencoes|menções|coment|responder|resposta/i,()=>`<p>Foram <b>25.829 menções</b> nos últimos 7 dias (+32%). Há <b>3 pedidos</b> aguardando resposta, 2 deles no WhatsApp, e <b>7 menções negativas</b> recentes, quase todas sobre a conta de água.</p><div class="acts">${go(['mencoes','Abrir menções'])}</div>`]];
+const answer=q=>{const r=AIR.find(([re])=>re.test(q));return r?r[1]():`<p>Ainda não sei responder isso com precisão. Posso ajudar com <b>tendências</b>, <b>sentimento</b>, <b>audiência</b>, <b>concorrência</b>, <b>campanhas</b> e <b>menções</b> da conta.</p><div class="chipsq">${SUG.slice(0,3).map(t=>`<button type="button" data-ask="${esc(t)}">${esc(t)}</button>`).join('')}</div>`};
+const openAI=()=>{$('#aip').hidden=false;document.body.classList.add('aion');setTimeout(()=>$('#askIn2').focus(),50)};
+const closeAI=()=>{$('#aip').hidden=true;document.body.classList.remove('aion')};
+const ask=q=>{q=q.trim();if(!q)return;openAI();const th=$('#thread');th.insertAdjacentHTML('beforeend',`<div class="msg u">${esc(q)}</div><div class="msg a typing"><span></span><span></span><span></span></div>`);th.scrollTop=th.scrollHeight;
+setTimeout(()=>{const t=th.querySelector('.typing');if(t){t.classList.remove('typing');t.innerHTML=answer(q)}th.scrollTop=th.scrollHeight},700)};
+const aiIntro=()=>{$('#thread').innerHTML=`<div class="msg a"><p>Olá, Camila! Pergunte qualquer coisa sobre a conta: o que está crescendo, como está o sentimento, onde publicar, como você está frente à concorrência.</p><div class="chipsq">${SUG.map(t=>`<button type="button" data-ask="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`};
+$('#askSug').innerHTML=SUG.slice(0,3).map(t=>`<button type="button" data-ask="${esc(t)}">${esc(t)}</button>`).join('');
+$('#askHome').onsubmit=e=>{e.preventDefault();ask($('#askIn').value);$('#askIn').value=''};
+$('#askPanel').onsubmit=e=>{e.preventDefault();ask($('#askIn2').value);$('#askIn2').value=''};
+$('#aipX').onclick=closeAI;$('#aiBtn').onclick=()=>$('#aip').hidden?openAI():closeAI();
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(a){ask(a.dataset.ask);return}if(e.target.closest('[data-close-ai]'))closeAI()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#aip').hidden)closeAI();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openAI()}});
+aiIntro();
+
 const VIEWS=['painel','analises','insights','mencoes','pautas','raio-x','audiencia','campanhas','adversarios'];
 const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));if(v==='analises')requestAnimationFrame(renderAn);document.querySelectorAll('.rail a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(a11y(v))draw();$('main').scrollTop=0};
 const a11y=v=>{document.querySelectorAll('.rail a').forEach(a=>{if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','page')});return v==='painel'};
@@ -1327,5 +1416,6 @@ addEventListener('hashchange',route);
 renderRules();refresh();renderRX();route();
 }
 </script>
+
 </body>
 </html>
