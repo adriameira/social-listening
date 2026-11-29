@@ -586,7 +586,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .opx-h3{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
 .opcd{gap:24px}
 .opx-all summary{cursor:pointer;list-style-position:outside}
-.opgrid{gap:24px;align-items:start}.opgrid>div:first-child{position:sticky;top:64px}
+.opgrid{grid-template-columns:minmax(0,1fr)!important;gap:20px}
+.opx-top{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 16px;border-bottom:1px solid var(--line)}
+.opx-net{position:absolute;top:0;right:0}
+.opx-top .opx-l{text-align:center}
+.tcloud{justify-content:center;max-width:760px;text-align:center}
+.opgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
+.opme{margin-bottom:12px}
+@media(max-width:700px){.opx-net{position:static;align-self:flex-end}}
 </style>
 </head>
 <body>
@@ -728,12 +735,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="ph"><div><h1>Mapa de opiniões</h1><p class="sub">Opiniões extraídas das redes sociais e agrupadas por afinidade. Escolha um tema em alta para ver os grupos, o consenso e quem lidera em cada rede.</p></div></div>
 <div class="card opx">
 <div class="opx-top">
-<div class="opx-cloud"><span class="opx-l">Temas em alta</span><div class="tcloud" id="opCloud" role="radiogroup" aria-label="Escolha o tema do mapa"></div></div>
-<div class="opx-f"><label class="pill pillsel">Rede <select id="opNetSel" aria-label="Rede"></select></label><span class="note" id="opMeta"></span></div>
+<label class="pill pillsel opx-net">Rede <select id="opNetSel" aria-label="Rede"></select></label>
+<span class="opx-l">Temas em alta</span>
+<div class="tcloud" id="opCloud" role="radiogroup" aria-label="Escolha o tema do mapa"></div>
 </div>
 <div class="opx-find"><span class="eyebrow">Principal achado</span><span id="opFind"></span></div>
 <div class="opgrid">
-<div><div class="opx-h"><h2>Mapa</h2><small class="note">cada ponto é um perfil · amplie para ver os atores</small></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
+<div class="opx-mapw"><div class="opx-h"><h2>Mapa</h2><small class="note">cada ponto é um perfil · amplie para ver os atores</small></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
 <div><div class="opx-h"><h2>Grupos de opinião</h2><small class="note">clique para destacar</small></div><div class="opme" id="opMe"></div><div class="opgroups" id="opGroups"></div></div>
 </div>
 <div class="opx-sec"><div class="opx-h"><h2>Quem está ganhando em cada rede</h2><small class="note">divisão dos perfis entre os grupos · clique para filtrar</small></div><div class="scroll"><table id="opWin"></table></div></div>
@@ -1464,14 +1472,14 @@ const voteBar=(ag,dis)=>`<div class="opvb"><span class="ag" style="width:${ag}%"
 const stRow=st=>{const D=OP[opK];return`<div class="opst"><p>${esc(st[0])}<span class="note">${st[3]}</span></p><div class="opgv">${D.g.map((g,i)=>`<div class="${opSel!=null&&opSel!==i?'dim':''}"><span class="gl"><span class="sw" style="background:${GCOL[i]}"></span>${g[0]}</span>${voteBar(st[1][i],st[2][i])}<span class="num">${st[1][i]}%</span></div>`).join('')}</div></div>`};
 const opShares=()=>{const D=OP[opK];return opNet==='all'?D.g.map(g=>g[2]):D.net[opNet].slice(0,D.g.length)};
 /* zoom do mapa de opiniões */
-const OPW=560,OPH=360;let opZ={x:0,y:0,w:OPW,h:OPH},opActor=null;
+const OPW=960,OPH=400;let opZ={x:0,y:0,w:OPW,h:OPH},opActor=null;
 const OPPOOL=['@trabalhadora.zl','@motoboy.sp','@enfermeira.ana','@estudante.lucas','@vendedora.bia','@pedreiro.jo','@prof.marcos','@caixa.mercado','@dona.lurdes','@uber.renato','@cozinheira.rosa','@seguranca.ed','@mae.solo.sp','@jovem.aprendiz','@feirante.toni'];
 const opActors=()=>{const D=OP[opK],r=opRnd(opK.length*31+7),out=[];D.g.forEach((g,i)=>{const cx=g[3][0]/100*OPW,cy=g[3][1]/100*OPH,big=(OPPROF[opK][i]||[]);
 big.forEach((pf,j)=>{const a=j*2.1+i;out.push({h:pf[0],net:pf[1],fol:pf[2],say:pf[3],g:i,x:cx+Math.cos(a)*OPW*.06*(0.5+j*.35),y:cy+Math.sin(a)*OPH*.07*(0.5+j*.35),big:1})});
 for(let j=0;j<4;j++){const h=OPPOOL[(i*4+j+opK.length)%OPPOOL.length];out.push({h,net:['Instagram','TikTok','X / Threads','WhatsApp'][(i+j)%4],fol:(0.4+r()*9).toFixed(1).replace('.',',')+' mil',say:'Perfil pessoal que comenta o tema com frequência.',g:i,x:cx+opGauss(r)*OPW*.06,y:cy+opGauss(r)*OPH*.07,big:0})}});return out};
 const drawOpMap=()=>{const D=OP[opK],SH=opShares(),W=OPW,H=OPH,k=W/opZ.w,r=opRnd(opK.length*97+D.n);let dots='',hulls='',act='';
 const dr=3.2/Math.sqrt(k),fs=v=>(v/k).toFixed(2);
-D.g.forEach((g,i)=>{const cx=g[3][0]/100*W,cy=g[3][1]/100*H,cnt=Math.round(SH[i]*2.6),sx=W*.075,sy=H*.085,on=opSel==null||opSel===i;
+D.g.forEach((g,i)=>{const cx=g[3][0]/100*W,cy=g[3][1]/100*H,cnt=Math.round(SH[i]*4),sx=W*.075,sy=H*.085,on=opSel==null||opSel===i;
 hulls+=`<ellipse cx="${cx}" cy="${cy}" rx="${sx*2.4}" ry="${sy*2.3}" fill="${GCOL[i]}" fill-opacity="${on?.07:.02}" stroke="${GCOL[i]}" stroke-opacity="${on?.5:.15}" stroke-width="${1/k}" stroke-dasharray="${4/k} ${4/k}" data-g="${i}" class="hull"/>`;
 for(let j=0;j<cnt;j++){const x=cx+opGauss(r)*sx,y=cy+opGauss(r)*sy;dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dr}" fill="${GCOL[i]}" fill-opacity="${on?(k>1.6?.35:.75):.15}"/>`}
 if(k<2.4)hulls+=`<g class="glabel" data-zg="${i}" style="cursor:pointer"><rect x="${cx-52/k}" y="${cy-sy*2.3-26/k}" width="${104/k}" height="${22/k}" rx="${11/k}" fill="#fff" stroke="${GCOL[i]}" stroke-width="${1/k}"/><text x="${cx}" y="${cy-sy*2.3-11/k}" text-anchor="middle" font-weight="600" style="font-size:${fs(12)}px;fill:#1a1b25;stroke:none">Grupo ${g[0]} · ${SH[i]}%</text></g>`});
@@ -1502,7 +1510,6 @@ const tmx=Math.max(...OPTT.map(t=>t[2])),tmn=Math.min(...OPTT.map(t=>t[2]));
 $('#opCloud').innerHTML=OPTT.map(([k,n,v,g])=>{const f=15+Math.round(Math.sqrt((v-tmn)/(tmx-tmn))*17);return`<button type="button" role="radio" aria-checked="${k===opK}" data-op="${k}" style="font-size:${f}px" title="${fmt(v)} menções · +${g}% · ${fmt(OP[k].n)} perfis opinando">${esc(n)}<sup>+${g}%</sup></button>`}).join('');
 $('#opNetSel').innerHTML=[['all','Todas'],...OPNETS.map(k=>[k,chan(k).n])].map(([k,n])=>`<option value="${k}" ${k===opNet?'selected':''}>${n}</option>`).join('');
 const nv=opNet==='all'?D.n:Math.round(D.n*D.net[opNet][3]/OPNETS.reduce((a,k)=>a+D.net[k][3],0));
-$('#opMeta').textContent=`${fmt(nv)} perfis opinando${netN?' no '+netN:''} · ${fmt(D.v)} interações analisadas · ${D.s.length} afirmações`;
 if(opNet==='all')$('#opFind').innerHTML=D.find;else{const w=SH.indexOf(Math.max(...SH)),gw=SH[w]-D.g[w][2];$('#opFind').innerHTML=`<b>No ${netN}, o Grupo ${D.g[w][0]} (${esc(D.g[w][1])}) lidera com ${SH[w]}% dos perfis</b>, ${gw>=0?gw+' pontos acima':(-gw)+' pontos abaixo'} da média de todas as redes.`}
 $('#opWin').innerHTML=`<thead><tr><th>Rede</th><th class="num">Perfis</th><th>Divisão entre grupos</th><th>Quem lidera</th></tr></thead><tbody>${OPNETS.map(k=>{const sh=D.net[k].slice(0,D.g.length),w=sh.indexOf(Math.max(...sh)),tot=OPNETS.reduce((a,j)=>a+D.net[j][3],0);return`<tr class="${opNet===k?'me':''}" data-opnet="${k}" style="cursor:pointer"><td><span class="chip"><span class="sw" style="background:${chan(k).c}"></span>${chan(k).n}</span></td><td class="num">${fmt(Math.round(D.n*D.net[k][3]/tot))}</td><td style="min-width:220px"><div class="stack sm">${sh.map((v,i)=>v?`<span style="width:${v}%;background:${GCOL[i]}" title="Grupo ${D.g[i][0]}: ${v}%"></span>`:'').join('')}</div></td><td><span class="chip" style="white-space:nowrap"><span class="sw" style="background:${GCOL[w]}"></span>Grupo ${D.g[w][0]} · ${sh[w]}%</span></td></tr>`}).join('')}</tbody>`;
 // map
