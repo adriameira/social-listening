@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escuta — protótipo</title>
+<style>
+/* VOICE work: an operations console for a mandate's comms team, calm and exact
+   IDEA a newsroom wire desk: live feed, one chart, alerts that interrupt
+   PICTURE mentions per hour over 24 h, drawn large, ticking live
+   COLOUR deep green rail, white desk, coral only for trouble, channel hues from the validated palette
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: green rail left, desk right; phone: rail becomes a top scroller, desk stacks */
+:root,html,body,select,input,textarea,dialog,button{color-scheme:only light}
+:root{--bg:#ffffff;--panel:#f6f8fa;--ink:#1a1b25;--mute:#687385;--line:#ebeef1;--rail:#ffffff;--railink:#414552;--acc:#635bff;--hot:#df1b41;--hotbg:#ffe7f2;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s7:#6a4ce2;--good:#228403;--goodbg:#d7f7c2;--badtx:#b3093c;--goodtx:#006908}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(24px,3vw,34px);text-wrap:balance}
+h2{font-size:18px}
+button,select,input,textarea{font:inherit;font-size:15px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);height:100%}
+.rail{background:var(--rail);color:var(--railink);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.brand{font:700 19px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif;padding:4px 10px 18px;display:flex;gap:10px;align-items:center}
+.brand i{width:28px;height:28px;border-radius:7px;background:var(--acc);display:grid;place-items:center}
+.rail a{color:var(--railink);text-decoration:none;padding:10px 12px;border-radius:8px;min-height:44px;display:flex;align-items:center;justify-content:space-between}
+.rail a:hover{background:rgb(90 73 245/.08)}
+.rail a[aria-current=page]{background:var(--acc);color:#fff;font-weight:600}
+.rail .n{font-size:12px;background:#ff6f59;color:#fff;border-radius:99px;padding:1px 7px;font-weight:600}
+.who{margin-top:auto;font-size:13px;color:var(--mute);padding:12px 10px 0;border-top:1px solid var(--line)}
+main{overflow-y:auto;height:100%}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(3vw,16px);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--good);animation:pulse 1.6s infinite}
+.paused .dot{animation:none;background:var(--mute)}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}.feed li.new{animation:none}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=number]{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}
+.btn{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+a.btn{color:inherit}.btn.pri,a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.view{padding:22px max(3vw,16px) 48px;display:none;flex-direction:column;gap:18px;max-width:1280px}
+.view.on{display:flex}
+.sub{color:var(--mute);margin:6px 0 0}
+.banner{display:none;background:var(--hotbg);border:1px solid var(--hot);border-radius:10px;padding:12px 16px;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.banner.on{display:flex}
+.banner b{color:var(--hot)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;box-shadow:0 1px 2px rgb(29 26 58/.05);transition:border-color .15s}
+a.kpi:hover{border-color:var(--acc)}
+.kpi .d:first-child{font-weight:500;color:var(--ink)}
+.kpi .v{font:700 clamp(26px,3vw,34px) -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .d{font-size:13px;color:var(--mute)}
+.delta{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600}
+.delta svg{width:12px;height:12px;flex:none}
+.delta.g{color:var(--good)}.delta.b{color:var(--hot)}.delta.n{color:var(--mute)}
+.kpi.alert{border-color:var(--hot);background:var(--hotbg)}.kpi.alert .v{color:var(--hot)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.card{background:var(--panel);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.card header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card header small{color:var(--mute)}
+.fig{position:relative;min-height:280px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;white-space:nowrap;display:none;z-index:2}
+.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:440px;overflow-y:auto}
+.feed li{background:var(--bg);border-radius:8px;padding:9px 11px;border-left:3px solid var(--line)}
+.feed li.new{animation:in .5s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+.feed .m{font-size:12px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600}
+.sw{width:9px;height:9px;border-radius:2px;flex:none}
+.rows{display:flex;flex-direction:column;gap:9px}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.row a,.row button.lk{color:inherit;text-align:left;background:none;border:0;padding:0;font-weight:500;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bar{height:14px;background:var(--line);border-radius:0 4px 4px 0;overflow:hidden}
+.bar span{display:block;height:100%;border-radius:0 4px 4px 0}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;font-size:13px}
+.up{color:var(--good)}.dn{color:var(--hot)}
+.stack{display:flex;height:22px;border-radius:4px;overflow:hidden;gap:2px}
+.cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;padding:10px 4px;min-height:220px;line-height:1.1}
+.cloud button{background:none;border:0;padding:4px 2px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif;font-weight:700;letter-spacing:-.01em;border-radius:6px}
+.cloud button:hover{background:var(--bg)}
+.cloud button[aria-pressed=true]{background:var(--bg);text-decoration:underline;text-underline-offset:4px}
+.em{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;background:var(--bg);border-radius:10px;padding:11px 12px;border-left:4px solid var(--acc)}
+.em.hotb{border-left-color:var(--hot)}
+.em b{font-size:15px}.em .num{font-weight:700;font-size:15px}
+.em .meta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);align-items:center}
+.mini{display:inline-flex;width:70px;height:8px;border-radius:2px;overflow:hidden;gap:1px}
+.badge{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--hot);color:#fff}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gauge svg{width:min(260px,100%);height:auto;overflow:visible}
+.gauge .big{font:700 30px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif}
+.gauge p{margin:0;text-align:center;max-width:36ch;font-size:15px}
+.hello{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-end}
+.brief{background:var(--panel);border-radius:12px;padding:16px 18px;border-left:4px solid var(--acc);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
+.brief h2{font-size:16px;grid-column:1/-1;display:flex;gap:8px;align-items:center}
+.brief ul{margin:0;padding-left:18px;grid-column:1/-1;display:flex;flex-direction:column;gap:4px}
+.brief.crit{border-left-color:var(--hot)}
+.ai{font-size:11px;font-weight:700;background:var(--acc);color:var(--bg);border-radius:99px;padding:1px 8px}
+.item{background:var(--bg);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.item .m{font-size:12px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.score{font-size:12px;color:var(--mute)}
+.mon{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.mon small{display:block;color:var(--mute);font-size:12px}
+.mon svg{width:90px;height:28px}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.find{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:14px}
+.find b{display:block;font-size:15px;margin-bottom:4px}
+.vbars{display:flex;align-items:flex-end;gap:4px;height:180px;border-bottom:1px solid var(--ink);padding-top:18px}
+.vbars.sm{height:120px}
+.vb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;min-width:0}
+.vb i{display:block;width:100%;background:var(--mute);border-radius:3px 3px 0 0;position:relative}
+.vb i b{position:absolute;left:0;right:0;bottom:0;background:var(--hot);border-radius:0}
+.vb.cur i{background:var(--acc)}
+.vb.post i{background:var(--acc)}
+.vb .lb{position:absolute;bottom:-20px;font-size:11px;color:var(--mute);white-space:nowrap}
+.vb .vv{font-size:11px;font-weight:600;white-space:nowrap;margin-bottom:2px}
+.vbars{margin-bottom:22px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{border:1px solid var(--line);border-left:4px solid var(--mute);border-radius:6px;padding:3px 8px;font-size:13px;background:var(--bg)}
+.tags .of{border-left-color:var(--hot)}.tags .pr{border-left-color:var(--s4)}
+.tone{display:flex;flex-direction:column;gap:5px;font-size:13px}
+details.card summary{cursor:pointer;min-height:32px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.col{background:var(--panel);border-radius:12px;padding:12px;min-height:200px;display:flex;flex-direction:column;gap:10px}
+.col.over{outline:2px dashed var(--acc)}
+.col h3{font-size:15px;display:flex;justify-content:space-between}
+.tk{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;flex-direction:column;gap:6px;cursor:grab}
+.tk.urg{border-color:var(--hot)}
+.tk small{color:var(--mute)}
+.tk .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tk .acts button{min-height:36px;font-size:13px;padding:0 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.tag{font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.02em}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:10px 6px}
+td.num,th.num{text-align:right}
+tr.me td{font-weight:600;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.scroll{overflow-x:auto}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:12px}
+.rule input[type=checkbox]{width:22px;height:22px}
+.rule input[type=number]{width:84px}
+.grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grp div{border-top:3px solid;padding-top:8px;font-size:14px}
+.stmt{background:var(--bg);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.stmt .k{font-size:12px;font-weight:700}
+.agree{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px}
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog form{padding:20px;display:flex;flex-direction:column;gap:12px}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;background:var(--bg)}
+.checks{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}
+.checks label{display:flex;gap:6px;align-items:center;min-height:32px}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;max-width:340px;z-index:20;display:none;font-size:14px}
+.toast.on{display:block}
+.paper{background:#fff;color:#10131a;border:1px solid var(--line);border-radius:6px;padding:clamp(18px,4vw,40px);max-width:820px;display:flex;flex-direction:column;gap:16px}
+.paper h2{font-size:22px}.paper p{margin:0;font-size:16px}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.rail{flex-direction:row;overflow-x:auto;padding:8px;gap:2px}.rail a{flex:none}.brand{padding:4px 8px;font-size:16px}.who{display:none}}
+@media(max-width:560px){.board,.grp,.agree{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,8em) minmax(0,1fr) auto}.rule{grid-template-columns:auto minmax(0,1fr)}.rule .ctl{grid-column:2}}
+
+/* stripe-like skin */
+h1{font-size:28px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:600;letter-spacing:0}
+.rail{padding:16px 10px;gap:2px;font-size:14px}
+.brand{font:700 16px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif;padding:6px 10px 16px;color:var(--ink)}
+.brand i{width:26px;height:26px;border-radius:6px}
+.rail a{min-height:34px;padding:6px 10px;border-radius:6px;gap:10px;justify-content:flex-start;font-weight:500}
+.rail a svg{width:16px;height:16px;flex:none;color:#8792a2}
+.rail a .n{margin-left:auto}
+.rail a:hover{background:var(--panel)}
+.rail a[aria-current=page]{background:transparent;color:var(--acc)}
+.rail a[aria-current=page] svg{color:var(--acc)}
+.top{padding:10px max(3vw,16px);gap:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.search{flex:1 1 180px;max-width:280px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid transparent;border-radius:6px;padding:0 10px;min-height:34px;color:var(--mute)}
+.search input{border:0;background:transparent;outline:0;font-size:14px;flex:1;min-height:32px;color:var(--ink)}
+.search:focus-within{border-color:var(--acc);background:var(--bg)}
+select,input[type=number]{min-height:32px;border-radius:6px;font-size:14px;border-color:#d5dbe1}
+.btn{min-height:32px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:600;border-color:#d5dbe1;box-shadow:0 1px 1px rgb(0 0 0/.06)}
+.btn.hot{background:var(--bg);color:var(--hot);border-color:#d5dbe1}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.card header small{font-size:13px}
+.brief{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px}
+.ai{background:#f2ebff;color:var(--acc)}
+.em,.item,.mon,.rule,.stmt,.feed li,.tk{background:var(--panel)}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.tk{background:var(--bg)}
+.sec{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.sec h2{font-size:20px;font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border:1px dashed #c0c8d2;border-radius:99px;font-size:13px;color:var(--railink);background:var(--bg)}
+.pill b{color:var(--acc);font-weight:600}
+.today{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:0;border-bottom:1px solid var(--line);padding-bottom:18px}
+.today .main{padding-right:24px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.today .side{padding-left:24px;display:flex;flex-direction:column}
+.today .side>div{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.today .side>div:last-child{border:0}
+.tnum{display:flex;gap:40px;flex-wrap:wrap}
+.tnum .l{font-size:14px;color:var(--railink);font-weight:500}
+.tnum .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.tnum .v.prev{color:var(--mute)}
+.today .fig{min-height:230px}
+.today svg text{stroke:var(--bg)}
+.side .l{font-size:14px;color:var(--railink);font-weight:500}
+.side .v{font-size:20px;font-weight:600}
+.side a{font-size:13px;color:var(--acc);text-decoration:none;font-weight:500}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.kpi{border:1px solid var(--line);border-radius:8px;box-shadow:none;padding:16px;gap:4px}
+.kpi .top2{display:flex;align-items:center;gap:8px}
+.kpi .top2 .d{font-size:14px;color:var(--railink);font-weight:500}
+.kpi .v{font-size:24px;font-weight:600}
+.kpi .prev{font-size:13px;color:var(--mute)}
+.kpi svg.spk{width:100%;height:56px;display:block;margin-top:6px}
+.kpi .foot{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.kpi .foot span:last-child{color:var(--acc);font-weight:500}
+.kpi.alert{background:var(--bg);border-color:var(--line)}.kpi.alert .v{color:var(--ink)}
+.delta{border-radius:4px;padding:1px 6px;font-size:12px;font-weight:600;gap:3px}
+.delta svg{width:9px;height:9px}
+.delta.g{background:var(--goodbg);color:var(--goodtx)}
+.delta.b{background:var(--hotbg);color:var(--badtx)}
+.delta.n{background:#ebeef1;color:#414552}
+th{border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+@media(max-width:900px){.today{grid-template-columns:minmax(0,1fr)}.today .main{border-right:0;padding-right:0}.today .side{padding-left:0}}
+
+/* stripe skin: all components */
+.view>div>h1+.sub,.view .sub{font-size:14px;color:var(--mute)}
+.view>div:first-child:has(h1){border-bottom:1px solid var(--line);padding-bottom:14px}
+.em,.item,.mon,.stmt{background:transparent;border-radius:0;border:0;border-bottom:1px solid var(--line);padding:12px 2px}
+.rows>.em:last-child,.rows>.item:last-child,.rows>.mon:last-child,.rows>.stmt:last-child{border-bottom:0}
+.em{border-left:0!important}
+.rows{gap:0}
+.row{padding:8px 0;border-bottom:1px solid var(--line)}
+.rows>.row:last-child{border-bottom:0}
+.bar{height:8px;background:#ebeef1;border-radius:4px}
+.bar span{border-radius:4px}
+.badge{background:var(--hotbg);color:var(--badtx);border-radius:4px;font-size:11px;padding:1px 6px;font-weight:600}
+.feed{gap:0}
+.feed li{background:transparent;border-radius:0;border-left-width:2px;border-bottom:1px solid var(--line);padding:10px 12px}
+.banner{background:var(--hotbg);border:1px solid #fbd0dc;border-radius:8px;font-size:14px}
+.banner b{color:var(--badtx)}
+.find{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.find b{font-weight:600}
+.grp div{border:1px solid var(--line);border-top:3px solid;border-radius:8px;padding:12px 14px;background:var(--bg)}
+.stmt .k{display:inline-block;width:max-content;font-size:11px;font-weight:600;border-radius:4px;padding:1px 6px}
+.stmt .k[style*="good"]{background:var(--goodbg);color:var(--goodtx)!important}
+.stmt .k[style*="hot"]{background:var(--hotbg);color:var(--badtx)!important}
+table{font-size:14px}
+th{font-weight:500;color:var(--mute);text-transform:none;padding:8px 10px;background:var(--panel)}
+td{padding:10px;border-bottom:1px solid var(--line)}
+tbody tr:hover td{background:#fafbfc}
+tr.me td{background:#f5f4ff;font-weight:600}
+.scroll{border:1px solid var(--line);border-radius:8px}
+.scroll table th:first-child,.scroll table td:first-child{padding-left:14px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;gap:8px}
+.col h3{font-size:14px;font-weight:600;color:var(--railink);padding:2px 4px}
+.col h3 span{background:#ebeef1;border-radius:99px;padding:0 8px;font-size:12px;color:var(--railink)}
+.tk{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;box-shadow:0 1px 2px rgb(0 0 0/.04)}
+.tk:hover{border-color:#c0c8d2}
+.tk.urg{border-color:var(--line);box-shadow:inset 3px 0 0 var(--hot)}
+.tag{display:inline-block;width:max-content;font-size:11px;font-weight:600;letter-spacing:0;color:var(--railink);background:#ebeef1;border-radius:4px;padding:1px 6px}
+.tk .acts button{min-height:30px;font-size:13px;border-radius:6px;border:1px solid #d5dbe1;background:var(--bg);box-shadow:0 1px 1px rgb(0 0 0/.06)}
+.tk .acts button:first-child{color:var(--acc)}
+.rule{background:transparent;border-radius:0;border-bottom:1px solid var(--line);padding:14px 2px}
+.rule input[type=checkbox]{appearance:none;width:34px;height:20px;border-radius:99px;background:#c0c8d2;position:relative;cursor:pointer;transition:background .15s;margin:0}
+.rule input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.2);transition:left .15s}
+.rule input[type=checkbox]:checked{background:var(--acc)}
+.rule input[type=checkbox]:checked::after{left:16px}
+.rule input[type=number]{width:80px}
+.vb i{background:#c0c8d2;border-radius:3px 3px 0 0}
+.vb.cur i,.vb.post i{background:var(--acc)}
+.vb i b{background:var(--hot)}
+.vbars{border-bottom:1px solid var(--line)}
+.tags span{border:0;border-radius:4px;background:#ebeef1;color:var(--railink);padding:2px 8px;font-size:12px;box-shadow:inset 3px 0 0 #c0c8d2}
+.tags .of{background:var(--hotbg);color:var(--badtx);box-shadow:inset 3px 0 0 var(--hot)}
+.tags .pr{background:#fcf5e3;color:#8a5a00;box-shadow:inset 3px 0 0 var(--s4)}
+.paper{border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 3px rgb(0 0 0/.06)}
+.paper h2{font-size:18px}
+dialog{border-radius:8px;box-shadow:0 15px 35px rgb(50 50 93/.2),0 5px 15px rgb(0 0 0/.12)}
+dialog form{padding:0;gap:0}
+dialog form>*{padding-left:20px;padding-right:20px}
+dialog h2{padding-top:18px;padding-bottom:14px;border-bottom:1px solid var(--line);font-size:16px}
+dialog .note:first-of-type{padding-top:14px}
+dialog textarea{margin:6px 20px 12px;width:calc(100% - 40px);font-size:14px;border-color:#d5dbe1;border-radius:6px}
+dialog .checks{padding-bottom:14px}
+dialog .ctl{border-top:1px solid var(--line);padding-top:12px;padding-bottom:12px;background:var(--panel)}
+.toast{border-radius:6px;font-size:14px;background:#1a1b25}
+.kpi .d{font-size:13px}
+details.card summary{font-size:14px}
+.gauge .big{font-size:26px;font-weight:600}
+.cloud button{font-weight:600}
+.legend{font-size:12px;color:var(--railink)}
+.chip{font-weight:500}
+.note{font-size:13px}
+.st{font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px}.st-g{background:var(--goodbg);color:var(--goodtx)}.st-b{background:var(--hotbg);color:var(--badtx)}.st-n{background:#ebeef1;color:var(--railink)}
+#rxKpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+/* stripe product layer */
+.rail .grp{font-size:12px;font-weight:600;color:var(--mute);padding:14px 10px 4px}
+.rail .bottom{margin-top:auto}
+.tmode{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#a14600;white-space:nowrap}
+.tmode input{appearance:none;width:30px;height:18px;border-radius:99px;background:#c0c8d2;position:relative;cursor:pointer;margin:0}
+.tmode input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
+.tmode input:checked{background:#ff8f0e}.tmode input:checked::after{left:14px}
+.testband{position:fixed;top:0;left:0;right:0;height:3px;background:#ff8f0e;z-index:30;font-size:0}
+.testband a{display:none}
+.view .testnote{display:none}
+.ph{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:14px}
+.ph .ctl a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:150px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:left;font-size:13px;color:var(--railink)}
+.fchip b{font-size:18px;color:var(--ink);font-weight:600}
+.fchip[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.fchip[aria-pressed=true] span{color:var(--acc)}
+#tpl .fchip{min-width:0;padding:6px 12px;border-radius:99px;flex-direction:row}
+table.click tbody tr{cursor:pointer}
+.clip{display:block;max-width:46ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+td .note{display:block}
+.empty{text-align:center;color:var(--mute);padding:28px!important}
+.st-p{background:#e8f1fd;color:#0b4fa8}.st-y{background:#fcf5e3;color:#8a5a00}
+.risk{display:inline-block;min-width:30px;text-align:center;font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px}
+.risk.r1{background:#ebeef1;color:var(--railink)}.risk.r2{background:#fcf5e3;color:#8a5a00}.risk.r3{background:var(--hotbg);color:var(--badtx)}
+.scrim{position:fixed;inset:0;background:rgb(26 27 37/.25);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100vw);background:var(--bg);z-index:41;box-shadow:-10px 0 35px rgb(50 50 93/.15);display:flex;flex-direction:column}
+.drawer[hidden],.scrim[hidden]{display:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.db{padding:18px 20px 32px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.db h3{font-size:14px;font-weight:600;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:6px}
+.dq{font-size:18px;line-height:1.4;margin:0}
+.dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 12px;margin:0;font-size:14px}
+.dl dt{color:var(--mute)}.dl dd{margin:0}
+.lk2{background:none;border:0;color:var(--acc);font-weight:500;padding:0 4px;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#f6f8fa;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+code.ev{background:#f2ebff;color:#4b3fd1}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:12px;font-size:14px}
+.tl li{position:relative;display:flex;flex-direction:column}
+.tl li::before{content:"";position:absolute;left:-25px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--bg)}
+.tl li.warn::before{background:var(--hot)}.tl li.todo::before{background:#c0c8d2}
+.tl span{color:var(--mute);font-size:13px}
+.code{background:#f6f8fa;border:1px solid var(--line);border-radius:6px;padding:12px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0;overflow-x:auto;white-space:pre}
+.hist{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.hb{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.hb i{display:block;border-radius:3px 3px 0 0}
+.hb span{position:absolute;bottom:-20px;left:0;font-size:11px;color:var(--mute)}
+.hb em{position:absolute;left:-2px;top:0;bottom:0;border-left:2px dashed var(--s4)}
+.rc{flex:1;font-size:13px;padding:6px 8px;background:#f6f8fa}
+.rc b{font-weight:700}.ra-Sinalizar{color:var(--badtx)}.ra-Revisar{color:#8a5a00}.ra-Permitir{color:var(--goodtx)}
+#rdRules .rule{grid-template-columns:auto minmax(0,1fr) auto}
+.sigma{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
+.schema{gap:6px}.schema h2{font-size:14px}
+.schema details{font-size:13px}.schema summary{cursor:pointer;padding:4px 0}
+.schema ul{list-style:none;margin:2px 0 6px;padding-left:14px;display:flex;flex-direction:column;gap:2px}
+.sq{display:flex;flex-direction:column;gap:12px}
+.editor{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#1a1b25}
+.editor textarea{display:block;width:100%;min-height:150px;border:0;background:#1a1b25;color:#e3e8ee;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;padding:14px;resize:vertical;outline:0}
+.ebar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#f6f8fa;border-top:1px solid var(--line)}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 0;font-weight:600;color:var(--mute);min-height:40px}
+.tabs button[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc)}
+.tabp{display:flex;flex-direction:column;gap:16px}.tabp[hidden]{display:none}
+.evgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.conns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.conn{gap:8px}
+@media(max-width:900px){.sigma,.evgrid{grid-template-columns:minmax(0,1fr)}}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+#rdKpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.top{flex-wrap:nowrap}.top .ctl{flex-wrap:nowrap}
+.search{max-width:240px}
+@media(max-width:1100px){.top{flex-wrap:wrap}.live #liveTxt{display:none}}
+.callout{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-size:14px}
+.callout b{font-weight:600}
+.callout.big{background:var(--bg);display:flex;flex-direction:column;gap:4px}
+.callout.big h2{font-size:20px;font-weight:700;line-height:1.25;text-wrap:balance}
+.filters{gap:8px}
+.ph .ctl select{min-height:32px}
+.top .live{white-space:nowrap}.top .btn{white-space:nowrap}.search{min-width:160px}
+.kpi .top2{flex-wrap:wrap}
+.rail .new{margin-left:auto;font-size:11px;font-weight:600;background:#f2ebff;color:var(--acc);border-radius:99px;padding:0 7px}
+.callout.ins{display:flex;gap:12px;align-items:center;flex-wrap:wrap;text-decoration:none;color:inherit;background:var(--bg)}
+.callout.ins:hover{border-color:var(--acc)}
+.callout.ins .go{margin-left:auto;color:var(--acc);font-weight:600;white-space:nowrap}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+.rec{border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.rec h3{font-size:16px;font-weight:600;line-height:1.3;margin:0}
+.rec p{margin:0;color:var(--railink)}
+.dl.sm{grid-template-columns:5.5em minmax(0,1fr);font-size:13px;gap:6px 10px}
+.matrix td.cell{text-align:center;border-left:2px solid var(--bg)}
+.matrix td.cell b{display:block;font-size:15px;font-weight:600}
+.matrix td.cell small{font-size:11px;color:var(--railink)}
+.matrix th.num{text-align:center}
+.diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.dcol{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px}
+.dcol b{font-size:13px}
+.eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+#audKpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#audTabs{margin-bottom:4px;overflow-x:auto;white-space:nowrap}
+.lnk{font-size:14px;font-weight:600;color:var(--acc);text-decoration:none;display:inline-block;margin-top:10px}.sec .lnk{margin:0}
+.prio{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.pcard{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--bg);color:inherit;text-decoration:none;transition:border-color .15s}
+.pcard:hover{border-color:var(--acc)}.pcard .st{align-self:flex-start}.pcard h3{font-size:15px;font-weight:600;margin:4px 0 0;line-height:1.35}
+.pcard .ev{font-size:13px;color:var(--mute);margin:0;font-variant-numeric:tabular-nums}.pcard .act{font-size:14px;margin:6px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.pcard .act span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
+.tnum{display:flex;gap:32px;margin-bottom:8px}.tnum .l{font-size:13px;color:var(--mute)}.tnum .v{font-size:20px;font-weight:600}.tnum .v.prev{color:var(--mute)}
+.ph{flex-wrap:nowrap}.ph>div:first-child{min-width:0}.ph .ctl{flex-shrink:0;flex-wrap:nowrap}
+@media(max-width:820px){.ph{flex-wrap:wrap}}
+.feed li{border-left-color:var(--line)!important}
+.rec .ctl:last-child{flex-wrap:nowrap;gap:6px}.rec .ctl .btn{min-height:30px;padding:4px 10px;font-size:13px;white-space:nowrap}.rec [data-dismiss]{border-color:transparent;background:none;color:var(--mute);margin-left:auto;padding:4px 6px}
+#hNets td,#hNets th{white-space:nowrap;padding-left:8px;padding-right:8px}#hNets .chip{white-space:nowrap}
+.cloud{min-height:180px;gap:6px 16px}
+:root{--pos:var(--acc);--neg:#2b2670}
+.badge.acc{background:#ece9ff;color:var(--acc)}
+#kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.segc{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}.segc button{border:0;background:var(--bg);padding:5px 12px;font-size:14px;font-weight:500;color:var(--mute);min-height:32px}.segc button+button{border-left:1px solid var(--line)}.segc button[aria-pressed=true]{background:#ece9ff;color:var(--acc)}
+#addCol{min-height:32px}
+.deck{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;height:calc(100vh - 190px);min-height:480px;align-items:stretch;scroll-snap-type:x proximity}
+.dcol{padding:0!important;margin:0!important;flex:0 0 300px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:0;scroll-snap-align:start}
+.dcol header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel);border-radius:8px 8px 0 0}
+.dcol header .sw{width:8px;height:8px;border-radius:2px;flex:none}.dcol header h2{font-size:14px;font-weight:600;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcol .cnt{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.dcol .x{border:0;background:none;color:var(--mute);font-size:18px;line-height:1;padding:2px 4px;border-radius:4px}.dcol .x:hover{background:var(--line);color:var(--ink)}
+.dbody{overflow-y:auto;flex:1;min-height:0}
+.dit{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:6px}.dit:hover{background:var(--panel)}.dit:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.dit .dm{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute)}.dit .dm .chip{font-size:12px;color:var(--ink)}.dit .dm .t{margin-left:auto;white-space:nowrap}.dit .dm .chip{white-space:nowrap;flex:none}.dit .dm>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dit p{margin:0;font-size:14px;line-height:1.45}
+.dit .df{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute);flex-wrap:wrap}.dit .df .r{margin-left:auto;font-variant-numeric:tabular-nums}
+.dadd{flex:0 0 160px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--acc);font-weight:600;font-size:14px}
+.dadd:hover{border-color:var(--acc)}
+#cKpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:900px){.grid2.even{grid-template-columns:1fr}}
+.mtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mtabs button{border:0;background:var(--bg);text-align:left;padding:12px 14px;display:flex;flex-direction:column;gap:2px;border-bottom:2px solid transparent;cursor:pointer}
+.mtabs button+button{border-left:1px solid var(--line)}
+.mtabs button span:first-child{font-size:13px;color:var(--mute);font-weight:500}.mtabs button b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.mtabs button[aria-selected=true]{border-bottom-color:var(--acc);background:#f7f6ff}.mtabs button[aria-selected=true] span:first-child{color:var(--acc)}
+.mtabs .delta{align-self:flex-start}
+#anFig,#snFig{min-height:260px}#anFig>svg,#snFig>svg{position:static}
+.pvn{display:flex;gap:32px}.pvn .l{display:block;font-size:13px;color:var(--mute)}.pvn b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.stack.sm{height:8px}.row.pn{grid-template-columns:minmax(0,11em) minmax(0,1fr) 3em}
+.bscard{display:flex;gap:28px;align-items:center}
+@media(max-width:700px){.bscard{flex-direction:column;align-items:stretch}}
+.bsring{position:relative;width:120px;height:120px;flex:none}.bsring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bsring b{font-size:34px;font-weight:600;line-height:1}.bsring span{font-size:12px;color:var(--mute)}
+.bsinfo{flex:1;min-width:0}.bshead{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.row.tg{grid-template-columns:1.5em minmax(0,1fr) auto 5.5em}
+.nchips{display:inline-flex;gap:3px;vertical-align:middle}.nchips .sw{width:10px;height:10px;border-radius:3px}
+.comp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px}
+@media(max-width:900px){.comp{grid-template-columns:1fr}}
+.cform{display:flex;flex-direction:column;gap:14px}.cform label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--railink)}
+.cform input[type=text],.cform input[type=datetime-local],.cform select{min-height:36px;border:1px solid #d5dbe1;border-radius:6px;padding:0 10px;font-size:14px;font-weight:400;color:var(--ink);background:var(--bg)}
+.cform textarea,.pv textarea{min-height:0;font-size:14px;font-weight:400;color:var(--ink);border-color:#d5dbe1;border-radius:6px;resize:vertical;font-family:inherit;line-height:1.45}
+.cform .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cform fieldset{border:0;padding:0;margin:0}.cform legend{font-size:13px;font-weight:600;color:var(--railink);margin-bottom:6px}
+.nets{display:flex;flex-wrap:wrap;gap:8px}
+.netc{flex-direction:row!important;align-items:center;gap:6px!important;border:1px solid #d5dbe1;border-radius:6px;padding:5px 10px;font-weight:500!important;color:var(--ink)!important;cursor:pointer}
+.netc:has(input:checked){border-color:var(--acc);background:#f7f6ff}.netc input{accent-color:var(--acc);margin:0}
+.cprev{display:flex;flex-direction:column;gap:12px;background:var(--panel);border-radius:8px;padding:14px}
+#cPrev{display:flex;flex-direction:column;gap:12px}
+.pv{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.pv header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.pvc{text-align:right;font-variant-numeric:tabular-nums}.pvc.over{color:var(--badtx);font-weight:600}
+.cmpbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mtabs2{display:inline-flex;border:1px solid #d5dbe1;border-radius:6px;overflow:hidden;flex-wrap:wrap}
+.mtabs2 button{border:0;background:var(--bg);padding:6px 12px;font-size:14px;font-weight:500;color:var(--railink);min-height:32px;white-space:nowrap}
+.mtabs2 button+button{border-left:1px solid #d5dbe1}.mtabs2 button[aria-selected=true]{background:#ece9ff;color:var(--acc)}
+#cmpK{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stack.big{height:28px}
+#cmpT tr.me td{background:#f7f6ff}
+.says{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.say{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.say.me{border-color:var(--acc)}
+.say header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.say p{margin:0;font-size:14px;line-height:1.45}
+.args{display:flex;flex-wrap:wrap;gap:6px}.args span{font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 6px;color:var(--railink)}
+.say blockquote{margin:0;padding:8px 10px;border-left:2px solid var(--line);font-size:13px;color:var(--ink);background:var(--panel);border-radius:0 6px 6px 0}
+.say blockquote footer{font-size:12px;color:var(--mute);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="rail" aria-label="Seções">
+<div class="brand">Escuta</div>
+<a href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Overview</a><a href="#analises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Análises</a><a href="#insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Insights <span class="new">4</span></a><a href="#mencoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Menções</a><a href="#audiencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.8 2.8 2.7 3 5.5"/></svg>Audiência e perfis</a><a href="#campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7v16L3 13z"/><path d="M7 12v6h4"/></svg>Campanhas</a>
+<div class="grp">Produtos</div><a href="#pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Pautas</a><a href="#raio-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Raio-X</a><a href="#adversarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V10M11 17V4M16 17v-5M21 17V8"/></svg>Comparativo</a>
+<div class="who"><label for="acct" style="display:block;margin-bottom:4px">Conta</label><select id="acct" style="width:100%;background:transparent;color:inherit;border-color:var(--line)"><option>Mandato parlamentar · SP</option><option disabled>Marca de varejo (em breve)</option><option disabled>Prefeitura (em breve)</option><option disabled>Criador de conteúdo (em breve)</option></select><span style="display:block;margin-top:6px">Exemplo de uso · dados simulados</span></div>
+</nav>
+<main>
+<div class="top" id="top">
+<label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Pesquisar menções, pautas, perfis" aria-label="Pesquisar"></label>
+
+<div class="ctl">
+<label for="per" class="sr">Período</label>
+<select id="per"><option value="1">Últimas 24 h</option><option value="6.2" selected>Últimos 7 dias</option><option value="24">Últimos 30 dias</option></select>
+<label for="can" class="sr">Canal</label>
+<select id="can"><option value="">Todos</option></select>
+<button class="btn" id="pause" type="button">Pausar</button>
+<button class="btn hot" id="sim" type="button">Simular crise</button>
+</div>
+</div>
+<div class="view" style="display:flex;padding-bottom:0"><div class="banner" id="banner" role="alert"><span><b>Pico de menções:</b> <span id="banTxt"></span></span><span class="ctl"><a class="btn" href="#mencoes" style="display:inline-flex;align-items:center;text-decoration:none">Ver menções</a><button class="btn" id="banX" type="button">Dispensar</button></span></div></div>
+
+<section class="view" id="v-painel">
+<div class="hello"><div><h1>Boas-vindas, Camila</h1><p class="sub" id="today">Situação da conta nos últimos 7 dias, comparada ao período anterior.</p></div>
+<div class="ctl"><button class="btn" type="button" data-toast="Novo monitoramento: escolha termos, redes e concorrentes.">+ Novo monitoramento</button><a class="btn pri" href="#insights" style="display:inline-flex;align-items:center;text-decoration:none">Ver insights</a></div></div>
+
+<div class="card"><header><h2>Brand score</h2><small>saúde da marca no período</small></header><div class="bscard" id="bscore"></div></div>
+
+<div class="sec"><h2>Saúde da conta</h2><div class="pills"><span class="pill">Período <b id="pPer">Últimos 7 dias</b></span><span class="pill">Canal <b id="pCan">Todos</b></span></div></div>
+<div class="kpis" id="kpis"></div>
+
+<div class="sec"><h2>Prioridades da semana</h2><a class="lnk" href="#insights">Ver todos os insights →</a></div>
+<div class="prio" id="prio"></div>
+
+<div class="grid2">
+<div class="card"><header><h2>Tópicos em alta</h2><small>temas com maior crescimento de menções · 24 h</small></header><div id="emerg" class="rows"></div></div>
+<div class="card"><header><h2>Hashtags em alta</h2><small>menções · crescimento em 24 h · clique para comparar</small></header><div class="rows" id="hTags"></div><a class="lnk" href="#analises">Abrir análises →</a></div>
+</div>
+
+<div class="grid2">
+<div class="card"><header><h2>Posição frente aos pares</h2><small>participação na conversa do segmento · 7 dias</small></header><div class="rows" id="hPeers"></div><a class="lnk" href="#adversarios">Abrir comparativo →</a></div>
+<div class="card"><header><h2>Desempenho por rede</h2><small>participação nas menções · saldo de sentimento</small></header><div class="scroll"><table class="click" id="hNets"></table></div><a class="lnk" href="#audiencia">Abrir audiência →</a></div>
+</div>
+
+</section>
+
+<section class="view" id="v-analises">
+<div class="ph"><div><h1>Análises</h1><p class="sub">Volume, alcance, engajamento e sentimento ao longo do período, e quem mais cita a conta.</p></div><div class="ctl"><button class="btn" type="button" data-toast="Exportando relatório de análises em CSV.">Exportar</button></div></div>
+
+<div class="card"><header><h2>Evolução das métricas</h2><small id="anNote"></small></header>
+<div class="mtabs" id="anTabs" role="tablist"></div>
+<div class="fig" id="anFig"></div>
+<div class="legend"><span class="chip"><span class="sw" style="background:var(--acc)"></span>Período atual</span><span class="chip"><span class="sw" style="background:#c0c8d2"></span>Período anterior</span></div>
+</div>
+
+<div class="card"><header><h2>Sentimento ao longo do tempo</h2><small>menções positivas e negativas por período</small></header>
+<div class="fig" id="snFig"></div>
+<div class="legend"><span class="chip"><span class="sw" style="background:var(--pos)"></span>Positivo</span><span class="chip"><span class="sw" style="background:var(--neg)"></span>Negativo</span></div>
+</div>
+
+<div class="grid2 even">
+<div class="card"><header><h2>Positivo vs negativo</h2><small>participação no período · saldo por rede</small></header><div id="pvn"></div></div>
+<div class="card"><header><h2>Análise por emoção</h2><small>% das menções com emoção identificada · variação vs período anterior</small></header><div class="rows" id="emo"></div></div>
+</div>
+
+<div class="grid2 even">
+<div class="card"><header><h2>Top sites citando a conta</h2><small>portais, blogs e fóruns · período</small></header><div class="scroll"><table id="tSites"></table></div></div>
+<div class="card"><header><h2>Top perfis citando a conta</h2><small>perfis públicos com mais menções · período</small></header><div class="scroll"><table id="tProf"></table></div></div>
+</div>
+</section>
+
+<section class="view" id="v-campanhas">
+<div class="ph"><div><h1>Campanhas</h1><p class="sub">Crie uma mensagem, adapte para cada rede e acompanhe o resultado num só lugar.</p></div><div class="ctl"><button class="btn pri" type="button" id="cNew">+ Nova campanha</button></div></div>
+<div class="kpis" id="cKpis"></div>
+<div class="card"><header><h2>Campanhas</h2><small>status e resultado medido pelas menções</small></header><div class="scroll"><table id="cList"></table></div></div>
+
+<div class="card" id="cComp"><header><h2>Nova campanha</h2><small>uma mensagem, adaptada para cada rede</small></header>
+<div class="comp">
+<form class="cform" id="cForm" onsubmit="return false">
+<label>Nome da campanha<input id="cName" type="text" value="Fim da escala 6x1 — semana de mobilização"></label>
+<div class="two"><label>Objetivo<select id="cObj"><option>Mobilizar</option><option>Informar</option><option>Responder a uma crise</option><option>Engajar</option></select></label>
+<label>Público<select id="cAud"><option>Toda a audiência</option><option>Jovens 16–24 (TikTok, Instagram)</option><option>Trabalhadores CLT</option><option>Público 45+ (WhatsApp, Facebook)</option></select></label></div>
+<fieldset><legend>Redes</legend><div class="nets" id="cNets"></div></fieldset>
+<label>Mensagem principal<textarea id="cMsg" rows="4">Trabalhar 6 dias e folgar 1 tira tempo de família, de estudo e de descanso. Esta semana vamos levar ao Congresso as histórias de quem vive a escala 6x1. Conte a sua.</textarea></label>
+<div class="two"><label>Hashtag de acompanhamento<input id="cTag" type="text" value="#FimDaEscala6x1"></label>
+<label>Início<input id="cWhen" type="datetime-local" value="2026-12-01T09:00"></label></div>
+<div class="ctl"><button class="btn" type="button" id="cAdapt">Adaptar para cada rede</button></div>
+</form>
+<div class="cprev"><div class="sec" style="margin:0"><h2 style="font-size:15px">Prévia por rede</h2><small class="note">edite o texto de cada rede</small></div><div id="cPrev"></div></div>
+</div>
+<div class="ctl" style="justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px"><button class="btn" type="button" id="cDraft">Salvar rascunho</button><button class="btn pri" type="button" id="cGo">Agendar campanha</button></div>
+</div>
+</section>
+
+<section class="view" id="v-insights">
+<div class="ph"><div><h1>Insights</h1><p class="sub">Recomendações de posicionamento geradas a partir do que a audiência diz em cada rede. Atualizado a cada hora.</p></div><div class="ctl"><button class="btn" type="button" data-toast="Insights enviados ao WhatsApp da equipe.">Enviar para a equipe</button><button class="btn pri" type="button" data-toast="Insights recalculados com as menções da última hora.">Atualizar</button></div></div>
+<div class="sec"><h2>Recomendações</h2><div class="pills"><span class="pill">Período <b>Últimos 7 dias</b></span><span class="pill">Todas as redes</span></div></div>
+<div class="recs" id="recs"></div>
+<div class="sec"><h2>Consistência entre redes</h2></div>
+<div class="callout" id="consSum"></div>
+<div class="card"><header><h2>Saldo de sentimento por tema e rede</h2><small>positivo menos negativo · clique em um tema para ver o que muda</small></header><div class="scroll"><table class="click matrix" id="matrix"></table></div><div class="legend"><span class="chip"><span class="sw" style="background:#9fd98a"></span>Mais positivo</span><span class="chip"><span class="sw" style="background:#ebeef1"></span>Neutro</span><span class="chip"><span class="sw" style="background:#f7a8be"></span>Mais negativo</span><span class="note">Número pequeno: % das menções do tema naquela rede.</span></div></div>
+<div class="card"><header><h2>Diferenças por rede</h2><small id="diffT"></small></header><div class="diff" id="diff"></div></div>
+</section>
+<section class="view" id="v-mencoes">
+<div class="ph"><div><h1>Menções</h1><p class="sub">Tudo o que foi coletado nas redes conectadas, classificado por IA.</p></div><div class="ctl"><div class="segc" role="tablist" aria-label="Modo de exibição"><button type="button" data-mode="deck" aria-pressed="true">Colunas</button><button type="button" data-mode="table" aria-pressed="false">Tabela</button></div><label for="addCol" class="sr">Adicionar coluna</label><select id="addCol"><option value="">+ Adicionar coluna</option></select><button class="btn" type="button" data-toast="Exportando CSV com os filtros atuais.">Exportar</button></div></div>
+<div class="deck" id="deck"></div>
+<div id="mTable" hidden>
+<div class="chips" id="mFilt"></div>
+<div class="ctl"><label class="search" style="max-width:340px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mq" type="search" placeholder="Filtrar por texto, pauta ou região" aria-label="Filtrar menções"></label><span class="pill">Rede <b id="mRede">Todas</b></span><span class="pill">Data <b>Últimos 7 dias</b></span></div>
+<div class="scroll"><table class="click"><thead><tr><th>Menção</th><th>Rede</th><th>Sentimento</th><th class="num">Alcance</th><th class="num">Risco</th><th>Data</th></tr></thead><tbody id="mRows"></tbody></table></div>
+<p class="note" id="mCount"></p>
+<div class="grid2">
+<div class="card"><header><h2>Menções de maior alcance</h2><small>maior alcance no período</small></header><div class="rows" id="topm"></div></div>
+<div class="card"><header><h2>Menções em tempo real</h2><small id="feedNote">publicações públicas, anonimizadas</small></header><ul class="feed" id="feed"></ul></div>
+</div>
+<div class="card"><header><h2>Monitoramentos ativos</h2><small>termos e grupos acompanhados</small></header><div class="rows" id="mons"></div></div>
+</div>
+</section>
+
+
+
+
+
+
+<section class="view" id="v-pautas">
+<div class="ph"><div><h1>Pautas</h1><p class="sub">Pauta selecionada: <b>Fim da escala 6x1</b> · 6.840 menções · 3 grupos de opinião · em alta há 5 dias</p></div><div class="ctl"><label for="pSel" class="sr">Pauta</label><select id="pSel"><option>Fim da escala 6x1</option><option disabled>Conta de água / Sabesp</option><option disabled>Tarifa zero</option></select><button class="btn pri" type="button" data-reply="p2">Responder à base</button></div></div>
+<div class="callout"><span class="eyebrow">Principal achado</span><b>Todos os grupos concordam com a redução da jornada sem corte de salário.</b> A divergência está no prazo de transição para pequenos comércios.</div>
+<div class="card"><header><h2>Termos mais citados</h2><small>tamanho = frequência · cor = sentimento · clique para filtrar</small></header><div class="cloud" id="cloud"></div><div class="legend"><span class="chip"><span class="sw" style="background:var(--good)"></span>Mais positivo</span><span class="chip"><span class="sw" style="background:var(--ink)"></span>Neutro</span><span class="chip"><span class="sw" style="background:var(--hot)"></span>Mais negativo</span></div></div>
+<div class="card"><header><h2>Grupos de opinião</h2><small>agrupados por como votam nas afirmações</small></header><div class="grp" id="grp"></div></div>
+<div class="card"><header><h2>Consenso e divergência</h2><small>% de concordância em cada grupo</small></header><div class="rows" id="stmts"></div></div>
+</section>
+
+<section class="view" id="v-raio-x">
+<div class="ph"><div><h1>Raio-X</h1><p class="sub">Análise de uma rede e um tema em um dia: tom, onda de comentários, ataques e sinais de ação organizada.</p></div><div class="ctl"><button class="btn" id="rxCopy" type="button">Copiar boletim</button></div></div>
+<div class="ctl filters">
+<label for="rxRede" class="sr">Rede</label><select id="rxRede"><option value="ig">Instagram</option><option value="x">X / Threads</option><option value="tt">TikTok</option><option value="fb">Facebook</option></select>
+<label for="rxTema" class="sr">Tema</label><select id="rxTema"><option>Fim da escala 6x1</option><option>Conta de água / Sabesp</option><option>Tarifa zero</option></select>
+<label for="rxDia" class="sr">Dia</label><select id="rxDia"></select>
+</div>
+<div class="callout big"><span class="note" id="rxEye"></span><h2>Resumo do dia</h2><p style="font-size:16px;font-weight:600;margin:4px 0" id="rxTitle"></p><p class="sub" id="rxSub"></p></div>
+<div class="sec"><h2>Principais achados</h2></div>
+<div class="finds" id="rxFinds"></div>
+<div class="kpis" id="rxKpis"></div>
+<div class="card"><header><h2>Volume de comentários por dia</h2><small>comentários por dia · em vermelho, os que trazem hashtag da ofensiva</small></header><div class="vbars" id="rxWave"></div><div class="scroll"><table id="rxTable"></table></div><p class="note">Negativos: parcela da amostra classificada do dia. “Deixando de seguir”: comentários com essa expressão e variações. Rajada: o mesmo texto 8 vezes ou mais no mesmo minuto. Saídas: dado da plataforma, que atrasa mais de um dia.</p></div>
+<div class="grid2">
+<div class="card"><header><h2>Tom dos comentários</h2><small>amostra classificada por IA, por dia</small></header><div id="rxTone" class="rows"></div></div>
+<div class="card"><header><h2>Comentários por hora</h2><small id="rxHourNote"></small></header><div class="vbars sm" id="rxHours"></div><div id="rxPosts" class="rows"></div></div>
+</div>
+<div class="card"><header><h2>Tom por publicação</h2><small>comentários do dia em cada post · ataques = críticas à conta + declarações de terceiros</small></header><div class="scroll"><table id="rxPostT"></table></div></div>
+<div class="grid2">
+<div class="card"><header><h2>Argumentos dos ataques</h2><small>argumento principal de cada ataque</small></header><div class="scroll"><table id="rxArgs"></table></div></div>
+<div class="card"><header><h2>Hashtags</h2><small>vermelho = ofensiva · amarelo = campanha própria</small></header><div class="tags" id="rxTags"></div><h3 style="font-size:15px;margin-top:6px">Comentários mais curtidos</h3><div class="rows" id="rxLikes"></div></div>
+</div>
+<div class="grid2">
+<div class="card"><header><h2>Sinais de ação coordenada</h2><small>indicadores de robôs ou campanha organizada</small></header><div class="rows" id="rxBots"></div></div>
+<div class="card"><header><h2>Saídas de seguidores por dia</h2><small>dado da plataforma</small></header><div class="vbars sm" id="rxFollow"></div><p class="note" id="rxFollowNote"></p></div>
+</div>
+<details class="card"><summary><b>Como foi medido</b></summary><ul class="note"><li>Fonte: API oficial da plataforma; comentários e respostas de todos os posts do mês.</li><li>Tom: amostra aleatória de 1.500 comentários do dia, mais os 200 mais curtidos, classificados um a um por IA com regra escrita para cada categoria; margem de erro informada.</li><li>Texto repetido: mesmo texto duas vezes ou mais no dia, ignorando maiúsculas, acentos, emojis e pontuação.</li><li>A API não entrega o autor: não dá para contar contas nem separar robô de pessoa colando o mesmo texto.</li><li>Dados desta tela são simulados para demonstração.</li></ul></details>
+</section>
+
+
+<section class="view" id="v-audiencia">
+<div class="ph"><div><h1>Audiência e perfis</h1><p class="sub">Quem fala com esta conta: perfil demográfico, socioeconômico e interesses, no total e em cada rede.</p></div><div class="ctl"><button class="btn" type="button" data-toast="Escolha quais redes e perfis entram na análise.">Gerenciar redes</button></div></div>
+<div class="tabs" id="audTabs" role="tablist"></div>
+<div class="callout"><span class="eyebrow">Principal achado</span><span id="audFind"></span></div>
+<div class="kpis" id="audKpis"></div>
+<div class="card" id="audCmpCard"><header><h2>Comparativo entre redes</h2><small>últimos 7 dias · clique em uma rede para abrir a visão dela</small></header><div class="scroll"><table class="click" id="audCmp"></table></div></div>
+<div class="grid2">
+<div class="card"><header><h2>Participação nas menções</h2><small id="audShareNote"></small></header><div class="rows" id="chan"></div></div>
+<div class="card"><header><h2>Localização geográfica</h2><small id="audRegNote"></small></header><div class="rows" id="reg"></div></div>
+</div>
+<div class="grid2">
+<div class="card"><header><h2>Faixa etária estimada</h2><small>% de quem menciona a conta</small></header><div class="rows" id="age"></div></div>
+<div class="card"><header><h2>Gênero estimado</h2><small>% de quem menciona a conta</small></header><div id="gen"></div><p class="note">Estimativas por amostra de perfis públicos, sem identificar pessoas.</p></div>
+</div>
+<div class="grid2 even">
+<div class="card"><header><h2>Renda familiar estimada</h2><small>% de quem menciona a conta</small></header><div class="rows" id="ax-renda"></div></div>
+<div class="card"><header><h2>Nível educacional</h2><small>% de quem menciona a conta</small></header><div class="rows" id="ax-esc"></div></div>
+</div>
+<div class="grid2 even">
+<div class="card"><header><h2>Ocupação</h2><small>% de quem menciona a conta</small></header><div class="rows" id="ax-ocup"></div></div>
+<div class="card"><header><h2>Tópicos de interesse</h2><small>% que segue ou comenta cada assunto</small></header><div class="rows" id="ax-int"></div></div>
+</div>
+<div class="card"><header><h2>Temas mais citados</h2><small id="audTopNote"></small></header><div class="rows" id="audTop"></div></div>
+</section>
+
+
+
+<section class="view" id="v-adversarios">
+<div class="ph"><div><h1>Comparativo</h1><p class="sub">Esta conta frente à concorrência, no geral ou em um tema ou hashtag. Nomes fictícios.</p></div><div class="ctl"><button class="btn" type="button" data-toast="Adicione perfis ou termos para comparar.">+ Adicionar conta</button></div></div>
+<div class="cmpbar"><div class="mtabs2" id="cmpTabs" role="tablist"></div><label class="search" style="max-width:280px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="cmpQ" type="search" list="cmpL" placeholder="Tema ou #hashtag" aria-label="Comparar por tema ou hashtag"></label><datalist id="cmpL"></datalist></div>
+<div class="callout"><span class="eyebrow">Principal achado</span><span id="cmpFind"></span></div>
+<div class="kpis" id="cmpK"></div>
+<div class="card"><header><h2>Participação na conversa</h2><small id="cmpSovN"></small></header><div class="stack big" id="cmpSov"></div><div class="legend" id="cmpSovL"></div></div>
+<div class="card"><header><h2>Desempenho por conta</h2><small id="cmpTN"></small></header><div class="scroll"><table id="cmpT"></table></div></div>
+<div class="card"><header><h2>O que cada conta está dizendo</h2><small id="cmpSayN"></small></header><div class="says" id="cmpSay"></div></div>
+<div class="card" id="cmpOthC"><header><h2>Outros perfis falando do tema</h2><small>imprensa, criadores e páginas com mais engajamento no recorte</small></header><div class="says" id="cmpOth"></div></div>
+</section>
+
+
+</main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Detalhe da menção" hidden>
+<div class="dh"><span class="note" id="dwKind">Menção</span><button class="btn" type="button" id="dwX" aria-label="Fechar">Fechar</button></div>
+<div class="db" id="dwBody"></div>
+</aside>
+<dialog id="dlg"><form method="dialog" id="dform">
+<h2 id="dTitle">Responder à base</h2>
+<p class="note" id="dSub"></p>
+<label for="dTxt" class="note">Resposta pública</label>
+<textarea id="dTxt"></textarea>
+<div class="checks"><label><input type="checkbox" checked> Instagram</label><label><input type="checkbox" checked> Canal de WhatsApp</label><label><input type="checkbox"> Página de prestação de contas</label></div>
+<div class="ctl" style="justify-content:flex-end"><button class="btn" value="cancel" type="submit">Cancelar</button><button class="btn pri" value="ok" type="submit">Publicar resposta</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s)||document.createElement('div');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const CH=[{k:'ig',n:'Instagram',c:'var(--s1)',sh:46,eng:'6,1%'},{k:'x',n:'X / Threads',c:'var(--s2)',sh:22,eng:'2,4%'},{k:'tt',n:'TikTok',c:'var(--s3)',sh:14,eng:'8,7%'},{k:'wa',n:'WhatsApp da conta',c:'var(--s4)',sh:12,eng:'—'},{k:'fb',n:'Facebook',c:'var(--s5)',sh:4,eng:'1,2%'},{k:'em',n:'E-mail',c:'var(--s7)',sh:2,eng:'—'}];
+const chan=k=>CH.find(c=>c.k===k);
+const S={per:6.2,can:'',paused:false,alerts:0,crisis:false};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const hours=Array.from({length:24},(_,i)=>{const h=(i+0)%24;const base=60+90*Math.max(0,Math.sin((h-6)/24*Math.PI*2*0.5+0.2));return Math.round(base+rnd()*40+(i>17?40+i*6:0))});
+const YEST=hours.map((v,i)=>Math.round(v*0.74+((i*13)%9)));
+const POSTS=[
+['ig','Zona Leste de SP','Trabalho no mercado de domingo a domingo com uma folga. Não vejo meu filho acordado. Tô com vocês nessa.','apoio','6x1'],
+['x','Campinas','Tenho padaria com seis funcionários. Apoio, mas preciso de prazo e de ajuda pra contratar.','dúvida','6x1'],
+['wa','ABC Paulista','Deputada, faz uma live explicando o que muda pra quem trabalha na 12x36?','pedido','6x1'],
+['tt','Grande SP','Minha conta de água dobrou depois da privatização. Alguém vai cobrar a Sabesp?','raiva','Sabesp'],
+['ig','Capital','Obrigada por divulgar a rede de atendimento. Compartilhei no grupo da escola.','apoio','Mulheres'],
+['x','Capital','Tarifa zero já existe em mais de cem cidades. Por que não em SP?','apoio','Tarifa zero'],
+['wa','Guarulhos','Falta vaga em creche aqui no bairro, minha filha tá na fila há um ano.','pedido','Creche'],
+['fb','Sorocaba','Esse vídeo da PEC que tá rodando é falso? Vi no grupo da família.','dúvida','6x1'],
+['tt','Zona Sul de SP','Entregador não é empreendedor. Queremos regulamentação justa.','apoio','Aplicativos'],
+['x','Capital','Mais um político prometendo e não fazendo nada.','raiva','Geral']];
+const CRISIS=[['tt','Grande SP','Conta de 280 reais num apartamento de duas pessoas. Isso é roubo.','raiva','Sabesp'],['ig','Osasco','Cadê os deputados que diziam que a privatização ia baratear?','raiva','Sabesp'],['x','Capital','Vou organizar um abaixo-assinado contra o reajuste da Sabesp.','raiva','Sabesp']];
+const EMO={apoio:'var(--good)',raiva:'var(--hot)',dúvida:'var(--s4)',pedido:'var(--s1)'};
+let feed=POSTS.slice(0,6).map((p,i)=>({p,t:i*3+1}));
+const TREND=[['#FimDaEscala6x1',6840,180],['Conta de água / Sabesp',2310,340],['#TarifaZero',1490,22],['Violência contra a mulher',1220,35],['#21DiasDeAtivismo',980,60],['Entregadores de aplicativo',760,-8],['Vagas em creche',540,4]];
+let PED=[
+{id:'p1',t:'Cobrar a Sabesp e a Arsesp pelo aumento na conta de água',tag:'Serviços públicos',n:412,src:'Instagram, WhatsApp',st:0,urg:true},
+{id:'p3',t:'Live sobre o que muda para quem trabalha na escala 12x36',tag:'Trabalho',n:138,src:'WhatsApp',st:0},
+{id:'p4',t:'Divulgar a rede de atendimento nos 21 Dias de Ativismo',tag:'Mulheres',n:94,src:'Instagram',st:0},
+{id:'p2',t:'Posição clara sobre a PEC do fim da escala 6x1',tag:'Trabalho',n:351,src:'Instagram, TikTok',st:1},
+{id:'p5',t:'Apoio aos entregadores na regulamentação dos aplicativos',tag:'Trabalho',n:268,src:'X, TikTok',st:1},
+{id:'p6',t:'Mais vagas em creche na Zona Leste',tag:'Educação',n:196,src:'WhatsApp',st:2,ans:'Resposta publicada em 17/11'},
+{id:'p7',t:'Audiência pública sobre tarifa zero',tag:'Transporte',n:310,src:'Instagram',st:3,ans:'Audiência realizada em 11/11'}];
+const COLS=['Novos','Em análise','Respondido','Ação concluída'];
+const RULES=[{n:'Pico de volume',d:'Menções sobem mais de',v:200,u:'% em 1 h',on:true},{n:'Emoção negativa',d:'Raiva passa de',v:40,u:'% das menções',on:true},{n:'Risco de reputação',d:'Nome da conta junto a “fake”, “denúncia” ou “escândalo”, mais de',v:50,u:'menções/h',on:true},{n:'Desinformação',d:'Conteúdo sobre a conta marcado por agência de checagem, a partir de',v:1,u:'ocorrência',on:true}];
+let HIST=[['19/11 14:02','Vídeo falso sobre a PEC da 6x1 cita o mandato (870 menções)','Desinformação','Respondido'],['14/11 09:40','Pico de menções após votação na comissão','Pico de volume','Arquivado']];
+const GROUPS=[['Grupo A · 61%','Trabalhadores do comércio e serviços: querem o fim imediato da 6x1','var(--s1)'],['Grupo B · 24%','Pequenos empresários: apoiam, com transição e incentivos','var(--s2)'],['Grupo C · 15%','Céticos: temem demissões e alta de preços','var(--s3)']];
+const STM=[['Consenso','Ninguém deveria trabalhar seis dias para ter um de folga.',[94,71,58]],['Consenso','A redução da jornada não pode vir com corte de salário.',[97,64,61]],['Divergência','A mudança deve valer em até um ano para todas as empresas.',[88,22,15]],['Divergência','Pequenos comércios devem ter incentivo fiscal para contratar.',[41,92,55]]];
+const COMP=[['Esta conta',18400,32,58,'Fim da escala 6x1',true],['Parlamentar A (mesmo campo)',14100,12,61,'Tarifa zero'],['Parlamentar B (oposição)',26300,-4,39,'Segurança pública'],['Parlamentar C (centro)',6200,8,52,'Saúde']];
+
+/* KPIs */
+const arw=(dir,tone,txt)=>dir?`<span class="delta ${tone}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${dir==='up'?'M6 1.5 11 9H1z':'M6 10.5 1 3h10z'}" fill="currentColor"/></svg><span>${txt}</span></span>`:`<span class="d">${txt||'&nbsp;'}</span>`;
+const kpis=()=>{const f=S.can?chan(S.can).sh/100:1,m=S.per*f;const tot=hours.reduce((a,b)=>a+b,0)*m;const open=PED.filter(p=>p.st<2).reduce((a,p)=>a+p.n,0);
+const nNew=PED.filter(p=>p.st===0).length;
+const yT=YEST.reduce((a,b)=>a+b,0)*(S.can?chan(S.can).sh/100:1),hT=hours.reduce((a,b)=>a+b,0)*(S.can?chan(S.can).sh/100:1);
+$('#tToday').textContent=fmt(hT);$('#tYest').textContent=fmt(yT);
+$('#pPer').textContent=$('#per').selectedOptions[0].text;$('#pCan').textContent=$('#can').selectedOptions[0].text;
+const ser=(base,g,n=12)=>Array.from({length:n},(_,i)=>base*(1+g*i/(n-1))*(1+((i*37)%7-3)/40));
+const items=[
+['Menções',fmt(tot),arw('up','g','32%'),fmt(tot/1.32),ser(1,0.32),ser(1,0),'#mencoes'],
+['Alcance',(tot*96/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi',arw('up','g','18%'),(tot*96/1e6/1.18).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi',ser(1,0.18),ser(1,0),'#audiencia'],
+['Engajamento','5,2%',arw('up','g','0,4 p.p.'),'4,8%',ser(4.8,0.08),ser(4.8,0),'#audiencia'],
+['Saldo de sentimento',S.crisis?'+20':'+40',S.crisis?arw('down','b','20'):arw('up','g','6'),S.crisis?'+40':'+34',S.crisis?[34,36,37,38,40,41,40,39,40,38,30,20]:ser(34,0.18),ser(34,0),'#pautas']];
+const spk=(c,p)=>{const all=[...c,...p],mx=Math.max(...all),mn=Math.min(...all);const pt=v=>v.map((y,i)=>`${(i*200/(v.length-1)).toFixed(1)},${(52-(y-mn)/(mx-mn||1)*46).toFixed(1)}`).join(' ');return`<svg class="spk" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pt(p)}" fill="none" stroke="#c0c8d2" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><polyline points="${pt(c)}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
+$('#kpis').innerHTML=items.map(k=>`<a class="kpi" href="${k[6]}" style="color:inherit;text-decoration:none"><div class="top2"><span class="d">${k[0]}</span>${k[2]}</div><div class="v">${k[1]}</div><div class="prev">${k[3]} no período anterior</div>${spk(k[4],k[5])}<div class="foot" style="justify-content:flex-end"><span>Ver detalhe</span></div></a>`).join('');
+$('#nPed').textContent=PED.filter(p=>p.st===0).length;$('#nAl').textContent=S.alerts;$('#nAl').style.display=S.alerts?'':'none'};
+
+/* home extras */
+const ANOM=[['Ontem, 18h','Pico 3,2× acima do normal no TikTok','Vídeo sobre #FimDaEscala6x1 passou de 1 milhão de visualizações','up'],['Hoje, 07h','Queda de 40% nas menções no Facebook','Dentro da variação de fim de semana; sem ação necessária','neutral'],['19/11, 14h','Termo novo associado à conta: “fake”','870 menções ligadas a um vídeo falso; já respondido','down']];
+const TOPM=[['Portal de notícias (SP)','1,8 mi de alcance','neutro','Reportagem cita a conta entre os defensores do fim da escala 6x1.'],['Perfil de humor político · 820 mil seguidores','940 mil de alcance','positivo','Vídeo com a fala sobre jornada de trabalho, com legenda de apoio.'],['Perfil de defesa do consumidor · 310 mil seguidores','410 mil de alcance','negativo','Pergunta por que ninguém fiscaliza o reajuste da conta de água.']];
+const MONS=[['Nome da conta','5 termos · todas as redes',[4,5,5,6,7,9,11],18400],['Comparativo com 3 pares','perfis e menções',[7,7,8,7,8,8,9],46600],['Pauta: trabalho','6x1, jornada, aplicativos',[2,3,3,5,8,10,12],8120],['Pauta: serviços públicos','água, transporte, creche',[3,3,2,3,4,6,9],4340],['Desinformação','termos de risco + checagens',[1,1,2,5,2,1,1],870]];
+const spark=v=>{const mx=Math.max(...v),mn=Math.min(...v);return`<svg viewBox="0 0 90 28" aria-hidden="true"><polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${v.map((y,i)=>`${(i*88/(v.length-1)+1).toFixed(1)},${(26-(y-mn)/(mx-mn||1)*24).toFixed(1)}`).join(' ')}"/></svg>`};
+const SCOL={positivo:'var(--good)',negativo:'var(--hot)',neutro:'var(--mute)'};
+const renderHome=()=>{const d=new Date();$('#brief').className='brief'+(S.crisis?' crit':'');
+$('#brief').innerHTML=`<h2><span class="ai">IA</span>Resumo de hoje, ${d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</h2><ul>${(S.crisis?['<b>Atenção:</b> menções sobre a conta de água subiram 340% na última hora, com 31% de raiva. A reputação caiu 11 pontos.','Sugestão: publicar um posicionamento curto ainda hoje e responder os 412 pedidos sobre o tema.','O restante da conversa segue estável e positivo.']:['A conversa cresceu 32% na semana, puxada pelo debate sobre jornada de trabalho, com sentimento positivo.','Uma pauta nova está ganhando força: reclamações sobre a conta de água, com tom negativo.','Há 5 temas com mensagens sem resposta; o maior reúne 412 pessoas.']).map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const an=S.crisis?[['Agora','Pico 6× acima do normal no TikTok e no Instagram','Conta de água / Sabesp, 31% de raiva','down'],...ANOM]:ANOM;
+$('#anom').innerHTML=an.map(a=>`<div class="item" style="border-left:3px solid ${a[3]==='down'?'var(--hot)':a[3]==='up'?'var(--good)':'var(--line)'}"><b>${a[1]}</b><span>${a[2]}</span><span class="m">${a[0]}</span></div>`).join('');
+$('#topm').innerHTML=TOPM.map(t=>`<div class="item"><span>${t[3]}</span><span class="m"><span>${t[0]}</span><span>${t[1]}</span><span class="chip"><span class="sw" style="background:${SCOL[t[2]]}"></span>${t[2]}</span></span></div>`).join('');
+$('#mons').innerHTML=MONS.map(m=>`<div class="mon"><span><b>${m[0]}</b><small>${m[1]}</small></span>${spark(m[2])}<span class="num">${fmt(m[3]*S.per/6.2)}</span></div>`).join('')+'<p class="note">Linha: menções nos últimos 7 dias.</p>'};
+
+/* chart */
+const svg=$('#svg'),tip=$('#tip');
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const f=S.can?chan(S.can).sh/100:1;const d=hours.map(v=>v*f);
+const L=44,R=30,T=14,B=28,max=Math.ceil(Math.max(...d,...YEST.map(v=>v*f))/50)*50||50;const x=i=>L+i*(W-L-R)/23,y=v=>T+(H-T-B)*(1-v/max);
+const ticks=[0,max/2,max].map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join('');
+const step=W<520?6:3;const xl=d.map((_,i)=>i%step===0||i===23?`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${i===23?'agora':'−'+(23-i)+'h'}</text>`:'').join('');
+const line=d.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+const yd=YEST.map(v=>v*f);const yl=yd.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+svg.innerHTML=`${ticks}<path d="${yl}" fill="none" stroke="#c0c8d2" stroke-width="1.5" stroke-dasharray="4 3"/><path d="${line}L${x(23)},${y(0)}L${x(0)},${y(0)}Z" fill="var(--acc)" opacity=".08"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2"/>${xl}<circle cx="${x(23)}" cy="${y(d[23])}" r="4" fill="${S.crisis?'var(--hot)':'var(--acc)'}" stroke="var(--bg)" stroke-width="2"/><line id="cx" y1="${T}" y2="${H-B}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/>`;
+$('#chartNote').textContent=(S.can?chan(S.can).n:'todos os canais')+' · '+fmt(d[23])+' na última hora';
+svg.onmousemove=e=>{const r=svg.getBoundingClientRect();const i=Math.max(0,Math.min(23,Math.round((e.clientX-r.left-L)/((W-L-R)/23))));const c=svg.querySelector('#cx');c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('opacity',1);tip.style.display='block';tip.textContent=(i===23?'Última hora':'Há '+(23-i)+' h')+': '+fmt(d[i])+' hoje · '+fmt(YEST[i]*f)+' ontem';tip.style.left=Math.min(x(i)+10,W-170)+'px';tip.style.top=Math.max(0,y(d[i])-34)+'px'};
+svg.onmouseleave=()=>{tip.style.display='none';const c=svg.querySelector('#cx');if(c)c.setAttribute('opacity',0)}};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+/* feed */
+const renderFeed=(fresh)=>{const list=feed.filter(o=>(!S.can||o.p[0]===S.can)&&(!wordF||o.p[4]===wordF));$('#feedNote').innerHTML=wordF?'filtrado por “'+esc(wordF)+'” · <button class="lk" type="button" data-clear="1" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline">limpar</button>':'publicações públicas, anonimizadas';$('#feed').innerHTML=list.length?list.map((o,i)=>{const[c,r,t,e,pa]=o.p;return`<li class="${i===0&&fresh?'new':''}" style="border-left-color:${EMO[e]}"><div class="m"><span class="chip"><span class="sw" style="background:${chan(c).c}"></span>${chan(c).n}</span><span>${esc(r)}</span><span>${esc(pa)}</span><span>${o.t<1?'agora':'há '+o.t+' min'}</span></div>${esc(t)}</li>`}).join(''):'<li>Nenhuma publicação neste canal ainda.</li>'};
+
+/* trends + sentiment */
+const EMERG=[
+{t:'Conta de água / Sabesp',g:340,v:2310,s:[8,14,78],ch:'tt',nova:true,p:'Sabesp'},
+{t:'#FimDaEscala6x1',g:180,v:6840,s:[71,18,11],ch:'ig',p:'6x1'},
+{t:'#21DiasDeAtivismo',g:60,v:980,s:[74,20,6],ch:'ig',nova:true,p:'Mulheres'},
+{t:'Violência contra a mulher',g:35,v:1220,s:[42,30,28],ch:'x',p:'Mulheres'},
+{t:'#TarifaZero',g:22,v:1490,s:[63,25,12],ch:'x',p:'Tarifa zero'},
+{t:'Vagas em creche',g:4,v:540,s:[20,35,45],ch:'wa',p:'Creche'}];
+const CLOUD=[['folga',58,.7,'6x1'],['Sabesp',72,-.8,'Sabesp'],['jornada',46,.5,'6x1'],['creche',30,-.4,'Creche'],['tarifa zero',44,.6,'Tarifa zero'],['transição',26,0,'6x1'],['6x1',100,.6,'6x1'],['conta de água',64,-.9,'Sabesp'],['salário',52,.4,'6x1'],['entregadores',28,.3,'Aplicativos'],['reajuste',38,-.7,'Sabesp'],['família',34,.5,'6x1'],['PEC',48,.2,'6x1'],['violência',36,-.3,'Mulheres'],['live',18,.4,'6x1'],['comércio',24,-.1,'6x1'],['ônibus',22,.2,'Tarifa zero'],['fake',16,-.6,'6x1'],['rede de apoio',20,.6,'Mulheres']];
+let wordF=null;
+const renderTrend=()=>{const f=(S.can?chan(S.can).sh/100:1)*S.per/6.2;const list=[...EMERG].sort((a,b)=>b.g-a.g);
+$('#emerg').innerHTML=list.map(e=>`<div class="em"><button class="lk" type="button" data-word="${esc(e.p)}" style="text-align:left;background:none;border:0;padding:0;font-weight:600;font-size:15px;color:inherit">${esc(e.t)}${e.nova?' <span class="badge acc">nova</span>':''}</button><span class="num" style="color:var(--acc);font-weight:600">+${e.g}%</span><div class="meta"><span>${fmt(e.v*f)} menções</span><span class="chip"><span class="sw" style="background:${chan(e.ch).c}"></span>surgiu no ${chan(e.ch).n}</span><span class="mini" role="img" aria-label="${e.s[0]}% positivo, ${e.s[2]}% negativo"><span style="width:${e.s[0]}%;background:var(--pos)"></span><span style="width:${e.s[1]}%;background:var(--line)"></span><span style="width:${e.s[2]}%;background:var(--neg)"></span></span><span>${e.s[0]}% positivo · ${e.s[2]}% negativo</span></div></div>`).join('')};
+const renderCloud=()=>{const mx=Math.max(...CLOUD.map(c=>c[1]));$('#cloud').innerHTML=CLOUD.map(([w,v,sent,p])=>{const sz=14+Math.round(Math.sqrt(v/mx)*18);const col=sent>.35?'#006908':sent<-.35?'#b3093c':'var(--ink)';return`<button type="button" data-word="${esc(p)}" aria-pressed="${wordF===p}" style="font-size:${sz}px;color:${col};opacity:${wordF&&wordF!==p?.35:1}" title="${esc(w)}: ${fmt(v*23)} menções">${esc(w)}</button>`}).join('')};
+const renderSent=()=>{const s=S.crisis?[49,22,29]:[58,24,18];const e=S.crisis?[['Raiva',31],['Esperança',24],['Ironia',14],['Medo',9]]:[['Esperança',34],['Raiva',17],['Ironia',12],['Medo',6]];
+const R=100,cx=120,cy=110,arc=(a0,a1,c)=>{const p=a=>[cx+R*Math.cos(Math.PI*(1-a)),cy-R*Math.sin(Math.PI*(1-a))];const[x0,y0]=p(a0),[x1,y1]=p(a1);return`<path d="M${x0.toFixed(1)},${y0.toFixed(1)}A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)}" fill="none" stroke="${c}" stroke-width="22"/>`};
+const g=.008,a=s[0]/100,b=a+s[1]/100;
+const sentence=S.crisis?'Sentimento caiu 9 pontos na última hora. A raiva com o reajuste da conta de água puxa o negativo; a 6x1 segue positiva.':'Esta conta está sendo bem recebida nesta semana. A defesa do fim da 6x1 puxa a aprovação; o negativo se concentra na pauta da Sabesp.';
+$('#sent').innerHTML=`<div class="gauge"><svg viewBox="0 0 240 125" role="img" aria-label="Positivo ${s[0]}%, neutro ${s[1]}%, negativo ${s[2]}%">${arc(0,a-g,'var(--pos)')}${arc(a+g,b-g,'var(--line)')}${arc(b+g,1,'var(--neg)')}</svg><div class="big">${s[0]}% positivo</div><p>${sentence}</p></div><div class="legend" style="justify-content:center"><span class="chip"><span class="sw" style="background:var(--pos)"></span>Positivo ${s[0]}%</span><span class="chip"><span class="sw" style="background:var(--line)"></span>Neutro ${s[1]}%</span><span class="chip"><span class="sw" style="background:var(--neg)"></span>Negativo ${s[2]}%</span></div><div class="rows" style="margin-top:4px">${e.map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><span style="width:${v*2.5}%;background:var(--acc)"></span></div><span class="num">${v}%</span></div>`).join('')}</div>`};
+
+/* pauta */
+$('#grp').innerHTML=GROUPS.map(g=>`<div style="border-top-color:${g[2]}"><b>${g[0]}</b><br>${g[1]}</div>`).join('');
+$('#stmts').innerHTML=STM.map(([k,t,a])=>`<div class="stmt"><span class="k" style="color:${k==='Consenso'?'var(--good)':'var(--hot)'}">${k}</span><span>“${t}”</span><div class="agree">${a.map((v,i)=>`<div><span class="chip"><span class="sw" style="background:${GROUPS[i][2]}"></span>${'ABC'[i]} ${v}%</span><div class="bar" style="margin-top:4px"><span style="width:${v}%;background:${GROUPS[i][2]}"></span></div></div>`).join('')}</div></div>`).join('');
+
+/* board */
+let drag=null;
+const renderBoard=()=>{$('#board').innerHTML=COLS.map((c,ci)=>`<div class="col" data-col="${ci}"><h3>${c}<span>${PED.filter(p=>p.st===ci).length}</span></h3>${PED.filter(p=>p.st===ci).map(p=>`<div class="tk ${p.urg&&ci<2?'urg':''}" draggable="true" data-id="${p.id}"><span style="display:flex;gap:6px;align-items:center"><span class="tag">${esc(p.tag)}</span>${p.urg&&ci<2?' <span class="badge">Urgente</span>':''}</span><span>“${esc(p.t)}”</span><small>${fmt(p.n)} pessoas · ${esc(p.src)}</small>${p.ans?`<small>${esc(p.ans)}</small>`:''}<div class="acts">${ci<2?`<button type="button" data-reply="${p.id}">Responder</button>`:''}${ci<3?`<button type="button" data-mv="${p.id}">${ci===2?'Concluir ação':'Avançar'} →</button>`:`<button type="button" data-notify="${p.id}">Avisar quem pediu</button>`}</div></div>`).join('')}</div>`).join('');
+document.querySelectorAll('.tk').forEach(t=>{t.ondragstart=()=>{drag=t.dataset.id}});
+document.querySelectorAll('.col').forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add('over')};c.ondragleave=()=>c.classList.remove('over');c.ondrop=e=>{e.preventDefault();const p=PED.find(x=>x.id===drag);if(p){p.st=+c.dataset.col;refresh();toast('Pedido movido para “'+COLS[p.st]+'”.')}}})};
+
+/* audience */
+const AUD={
+all:{ment:18420,reach:'2,1 mi',eng:'5,2%',sal:41,age:[27,33,19,14,7],gen:[61,36,3],reg:[3120,1480,1210,1090,760,2240],top:[['Jornada 6x1',38],['Conta de água',17],['Saúde e UBS',12],['Transporte',9],['Moradia',7]],d:['32%','18%','0,4 p.p.','6 p.p.']},
+ig:{ment:8470,reach:'1,2 mi',eng:'6,1%',sal:48,age:[24,38,21,12,5],gen:[66,32,2],reg:[1510,690,560,520,330,880],top:[['Jornada 6x1',44],['Saúde e UBS',13],['Conta de água',11],['Moradia',8],['Transporte',6]],d:['28%','22%','0,6 p.p.','4 p.p.']},
+x:{ment:4050,reach:'410 mil',eng:'2,4%',sal:12,age:[22,36,22,14,6],gen:[44,53,3],reg:[620,260,240,300,130,310],top:[['Jornada 6x1',35],['Conta de água',22],['Transporte',11],['Saúde e UBS',8],['Moradia',5]],d:['41%','9%','0,3 p.p.','11 p.p.']},
+tt:{ment:2580,reach:'380 mil',eng:'8,7%',sal:52,age:[49,31,12,6,2],gen:[58,39,3],reg:[480,190,170,140,110,330],top:[['Jornada 6x1',51],['Moradia',10],['Conta de água',9],['Transporte',8],['Saúde e UBS',6]],d:['64%','71%','1,9 p.p.','7 p.p.']},
+wa:{ment:2210,reach:'—',eng:'—',sal:29,age:[14,26,23,22,15],gen:[64,34,2],reg:[410,250,190,90,150,560],top:[['Conta de água',34],['Saúde e UBS',23],['Jornada 6x1',16],['Transporte',12],['Moradia',9]],d:['19%',null,null,'3 p.p.']},
+fb:{ment:740,reach:'96 mil',eng:'1,2%',sal:18,age:[6,15,24,31,24],gen:[57,41,2],reg:[100,90,50,40,40,160],top:[['Conta de água',29],['Saúde e UBS',21],['Jornada 6x1',19],['Transporte',10],['Moradia',8]],d:['4%','2%','0,1 p.p.','2 p.p.']},
+em:{ment:370,reach:'—',eng:'—',sal:35,age:[4,16,27,30,23],gen:[52,45,3],reg:[0,0,0,0,0,0],top:[['Saúde e UBS',31],['Conta de água',27],['Jornada 6x1',15],['Moradia',11],['Transporte',9]],d:['2%',null,null,'1 p.p.']}};
+const AUDFIND={all:'<b>Instagram concentra 46% das menções e o TikTok tem o maior engajamento (8,7%).</b> WhatsApp e Facebook falam mais de serviços (água, saúde); Instagram e TikTok, da jornada 6x1.',
+ig:'<b>Instagram é a maior audiência e a mais positiva (saldo +48).</b> Público 25–34 anos e majoritariamente feminino; a 6x1 domina a conversa.',
+x:'<b>X / Threads tem o saldo mais baixo (+12) e é a única rede com maioria masculina.</b> A conta de água pesa mais aqui (22%) do que na média.',
+tt:'<b>TikTok é a rede que mais cresce (+64% menções) e a mais jovem: 49% têm 16–24 anos.</b> Maior engajamento entre todas as redes.',
+wa:'<b>No WhatsApp a pauta é serviço: conta de água e saúde somam 57% das mensagens.</b> Público mais velho que a média; 37% têm 45 anos ou mais.',
+fb:'<b>Facebook é pequeno (4% das menções) e o mais velho: 55% têm 45 anos ou mais.</b> Conta de água é o tema principal.',
+em:'<b>E-mail traz poucos contatos (2%), quase todos pedidos formais</b>, sobretudo de saúde e conta de água.'};
+const REGN=['Zona Leste de SP','Campinas','ABC Paulista','Zona Sul de SP','Guarulhos','Interior (outros)'];
+let audK='all';
+const salTxt=v=>(v>0?'+':'')+v;
+const renderAud=()=>{
+const d=AUD[audK],all=audK==='all',c=all?null:chan(audK);
+$('#audTabs').innerHTML=[['all','Geral'],...CH.map(x=>[x.k,x.n])].map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===audK}" data-aud="${k}">${n}</button>`).join('');
+$('#audFind').innerHTML=AUDFIND[audK];
+$('#audKpis').innerHTML=[['Menções',fmt(d.ment),d.d[0]?arw('up','n',d.d[0]):arw(),all?'todas as redes':c.sh+'% do total'],['Alcance',d.reach,d.d[1]?arw('up','g',d.d[1]):arw(),d.d[1]?'pessoas únicas':'não medido neste canal'],['Engajamento médio',d.eng,d.d[2]?arw('up','g',d.d[2]):arw(),d.d[2]?(all?'média ponderada':'média geral 5,2%'):'não medido neste canal'],['Saldo de sentimento',salTxt(d.sal),arw(audK==='x'?'down':'up',audK==='x'?'b':'g',d.d[3]),all?'positivo menos negativo':'média geral +41']].map(k=>`<div class="kpi"><div class="top2"><span class="d">${k[0]}</span>${k[2]}</div><div class="v">${k[1]}</div><div class="prev">${k[3]}</div></div>`).join('');
+$('#audCmpCard').style.display=all?'':'none';
+if(all){$('#audCmp').innerHTML=`<thead><tr><th>Rede</th><th class="num">Menções</th><th class="num">Participação</th><th class="num">Alcance</th><th class="num">Engajamento</th><th class="num">Saldo</th><th>Faixa principal</th><th>Tema principal</th></tr></thead><tbody>${CH.map(x=>{const a=AUD[x.k],ai=a.age.indexOf(Math.max(...a.age));return`<tr data-aud="${x.k}"><td><span class="chip"><span class="sw" style="background:${x.c}"></span>${x.n}</span></td><td class="num">${fmt(a.ment)}</td><td class="num">${x.sh}%</td><td class="num">${a.reach}</td><td class="num">${a.eng}</td><td class="num">${salTxt(a.sal)}</td><td>${['16–24','25–34','35–44','45–59','60+'][ai]} anos</td><td>${esc(a.top[0][0])}</td></tr>`}).join('')}</tbody>`}
+$('#audShareNote').textContent=all?'% das menções por rede · engajamento médio':'esta rede em relação ao total';
+$('#chan').innerHTML=CH.map(x=>`<div class="row" style="${!all&&x.k!==audK?'opacity:.45':''}"><span class="chip"><span class="sw" style="background:${x.c}"></span>${x.n}</span><div class="bar"><span style="width:${x.sh*2}%;background:${x.c}"></span></div><span class="num">${x.sh}% · ${x.eng}</span></div>`).join('');
+const rmax=Math.max(...d.reg,1);
+$('#audRegNote').textContent=all?'todas as redes':'menções nesta rede';
+$('#reg').innerHTML=d.reg.some(v=>v)?REGN.map((n,i)=>`<div class="row"><span>${n}</span><div class="bar"><span style="width:${d.reg[i]/rmax*100}%;background:var(--acc)"></span></div><span class="num">${fmt(d.reg[i])}</span></div>`).join(''):'<p class="note">Sem dado de região para este canal.</p>';
+$('#age').innerHTML=['16–24','25–34','35–44','45–59','60+'].map((n,i)=>{const v=d.age[i],m=AUD.all.age[i];return`<div class="row"><span>${n} anos</span><div class="bar"><span style="width:${v*2}%;background:var(--acc)"></span></div><span class="num">${v}%${all?'':` <span class="note">${v-m>0?'+':''}${v-m} p.p.</span>`}</span></div>`}).join('');
+const g=d.gen;
+$('#gen').innerHTML=`<div class="stack"><span style="width:${g[0]}%;background:var(--s7)"></span><span style="width:${g[1]}%;background:var(--s3)"></span><span style="width:${g[2]}%;background:var(--s4)"></span></div><div class="legend" style="margin-top:8px"><span class="chip"><span class="sw" style="background:var(--s7)"></span>Mulheres ${g[0]}%</span><span class="chip"><span class="sw" style="background:var(--s3)"></span>Homens ${g[1]}%</span><span class="chip"><span class="sw" style="background:var(--s4)"></span>Outro ou não identificado ${g[2]}%</span></div>`;
+$('#audTopNote').textContent=all?'% das menções no período · todas as redes':'% das menções nesta rede · comparado à média geral';
+$('#audTop').innerHTML=d.top.map(([n,v])=>{const m=(AUD.all.top.find(t=>t[0]===n)||[0,0])[1];return`<div class="row"><span>${esc(n)}</span><div class="bar"><span style="width:${v*2}%;background:var(--acc)"></span></div><span class="num">${v}%${all?'':` <span class="note">${v-m>0?'+':''}${v-m} p.p.</span>`}</span></div>`}).join('');
+};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-aud]');if(t){audK=t.dataset.aud;renderAud();renderAudX();if(t.tagName==='TR')$('#audTabs').scrollIntoView({block:'nearest'})}});
+renderAud();
+
+/* alerts */
+const renderRules=()=>{$('#rules').innerHTML=RULES.map((r,i)=>`<div class="rule"><input type="checkbox" id="r${i}" ${r.on?'checked':''} data-rule="${i}" aria-label="Ativar ${r.n}"><label for="r${i}"><b>${r.n}</b><br><span class="note">${r.d} ${r.v} ${r.u}</span></label><span class="ctl"><input type="number" id="rv${i}" value="${r.v}" min="1" data-rv="${i}" aria-label="Limite de ${r.n}"><span class="note">${r.u}</span></span></div>`).join('')+`<p class="note">Avisos vão para o grupo de WhatsApp da equipe e para o e-mail da coordenação.</p>`};
+const renderHist=()=>{$('#hist').innerHTML=HIST.map(h=>`<tr><td class="num" style="text-align:left">${h[0]}</td><td>${esc(h[1])}</td><td>${h[2]}</td><td><span class="st st-${h[3]==='Aberto'?'b':h[3]==='Respondido'?'g':'n'}">${h[3]}</span></td></tr>`).join('')};
+
+/* comparison */
+$('#comp').innerHTML=COMP.map(c=>`<tr class="${c[5]?'me':''}"><td>${c[0]}</td><td class="num">${fmt(c[1])}</td><td class="num">${c[2]>=0?arw('up','g',c[2]+'%'):arw('down','b',-c[2]+'%')}</td><td class="num">${c[3]}%</td><td>${c[4]}</td></tr>`).join('');
+$('#compBars').innerHTML=COMP.map(c=>`<div class="row"><span>${c[0]}</span><div class="bar"><span style="width:${c[1]/263}%;background:${c[5]?'var(--acc)':'#c0c8d2'}"></span></div><span class="num">${fmt(c[1]/7)}/dia</span></div>`).join('');
+
+/* bulletin */
+const renderPaper=()=>{const open=PED.filter(p=>p.st<2).sort((a,b)=>b.n-a.n).slice(0,3);const done=PED.filter(p=>p.st>=2).length;
+$('#paper').innerHTML=`<p class="note" style="color:#5a615f">Boletim Escuta · 12 a 19 de novembro · dados simulados</p><h2 style="font-size:30px">O que a base disse esta semana</h2><p><b>18,4 mil menções</b> (+32%), <b>${S.crisis?'49':'58'}% positivas</b>, <b>${done} pedidos</b> já respondidos ou concluídos.</p><h2>1. A manchete: o fim da 6x1 une a base</h2><p>Trabalhadores, pequenos empresários e céticos concordam que ninguém deveria trabalhar seis dias para folgar um, e que a redução não pode cortar salário. A divergência está no prazo de transição.</p><h2>2. O alerta: conta de água</h2><p>As reclamações sobre a conta de água após a privatização da Sabesp cresceram 340% em 24 horas, concentradas na Grande São Paulo.</p><h2>3. O que a base mais pede (sem resposta)</h2><p>${open.map((p,i)=>`${i+1}. ${esc(p.t)} (${fmt(p.n)} pessoas)`).join('<br>')||'Todos os pedidos foram respondidos.'}</p><h2>4. Recomendações</h2><p>Posicionamento sobre a 6x1 destacando o consenso. Consulta à base sobre o prazo de transição. Requerimento de informação à Arsesp sobre os reajustes da Sabesp.</p>`};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#paper').innerText);toast('Texto do boletim copiado.')}catch(e){toast('Não foi possível copiar aqui. Selecione o texto e copie manualmente.')}};
+
+/* reply dialog */
+const REPLIES={p1:'Ouvimos mais de 400 pessoas sobre o aumento na conta de água. Vamos protocolar um requerimento de informação à Arsesp e cobrar a Sabesp publicamente. Acompanhe aqui os próximos passos.',p2:'Nesta semana, quase 7 mil pessoas falaram com o nosso mandato sobre a escala 6x1. Ouvimos um consenso: trabalhar seis dias para folgar um não dá, e a redução da jornada não pode cortar salário. Também ouvimos as dúvidas de pequenos comerciantes sobre a transição. Por isso, vamos abrir uma consulta para construir essa transição junto com vocês.'};
+let replying=null,drafting=false;
+const openReply=id=>{const p=PED.find(x=>x.id===id);replying=id;$('#dTitle').textContent='Responder: '+p.t;$('#dSub').textContent=fmt(p.n)+' pessoas pediram isso · '+p.src;$('#dTxt').value=REPLIES[id]||'Ouvimos o pedido de '+fmt(p.n)+' pessoas sobre este tema. O mandato vai ';$('#dlg').showModal()};
+$('#dlg').addEventListener('close',()=>{if(drafting){drafting=false;if($('#dlg').returnValue==='ok')toast('Rascunho salvo em Relatórios › Rascunhos.');return}if($('#dlg').returnValue==='ok'&&replying){const p=PED.find(x=>x.id===replying);p.st=2;p.ans='Resposta publicada agora';refresh();toast('Resposta publicada e enviada às '+fmt(p.n)+' pessoas que pediram.')}replying=null});
+
+/* toast */
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3500)};
+
+/* crisis */
+const crisis=()=>{if(S.crisis){toast('A crise simulada já está ativa.');return}S.crisis=true;S.alerts++;for(let i=18;i<24;i++)hours[i]=Math.round(hours[i]*(1+(i-17)*0.55));CRISIS.forEach(p=>feed.unshift({p,t:0}));feed=feed.slice(0,12);
+CLOUD[1][1]=120;CLOUD[7][1]=96;EMERG[0].v=3900;
+HIST.unshift(['agora','Conta de água / Sabesp: +340% em 1 h, 31% de raiva','Pico de volume + Emoção negativa','Aberto']);
+$('#banTxt').textContent='menções sobre a conta de água da Sabesp subiram 340% na última hora, com 31% de raiva. Aviso enviado ao WhatsApp da equipe.';$('#banner').classList.add('on');refresh(true);toast('Alerta enviado ao WhatsApp da equipe.')};
+
+const renderStrat=()=>{
+const P=S.crisis?[['Risco','b','Pico de reclamações sobre a conta de água','+340% em 1 h · 31% de raiva · Grande SP','Publicar posicionamento hoje no X e no WhatsApp.'],['Oportunidade','g','Fim da escala 6x1 segue como pauta de maior apoio','38% das menções · saldo +62','Manter a pauta no Instagram e no TikTok.'],['Tendência','n','TikTok é a rede que mais cresce','+64% menções · 49% têm 16–24 anos','Adaptar conteúdo em vídeo curto.']]
+:[['Oportunidade','g','Fim da escala 6x1 une a audiência em todas as redes','38% das menções · saldo +62','Histórias pessoais no Instagram e no TikTok.'],['Risco','b','Conta de água cresce com tom negativo','+120% em 24 h · saldo −35','Responder no X e no WhatsApp ainda esta semana.'],['Tendência','n','TikTok é a rede que mais cresce','+64% menções · 49% têm 16–24 anos','Adaptar conteúdo em vídeo curto.']];
+$('#prio').innerHTML=P.map(([k,c,t,e,a])=>`<a class="pcard" href="#insights"><span class="st st-${c}">${k}</span><h3>${esc(t)}</h3><p class="ev">${esc(e)}</p><p class="act"><span>Ação sugerida</span>${esc(a)}</p></a>`).join('');
+const tot=COMP.reduce((a,c)=>a+c[1],0),mx=Math.max(...COMP.map(c=>c[1]));
+$('#hPeers').innerHTML=[...COMP].sort((a,b)=>b[1]-a[1]).map(c=>`<div class="row"><span>${c[5]?'<b>'+esc(c[0])+'</b>':esc(c[0])}</span><div class="bar"><span style="width:${c[1]/mx*100}%;background:${c[5]?'var(--acc)':'#c0c8d2'}"></span></div><span class="num">${Math.round(c[1]/tot*100)}% ${c[2]>=0?arw('up','g',c[2]+'%'):arw('down','b',-c[2]+'%')}</span></div>`).join('');
+$('#hNets').innerHTML=`<thead><tr><th>Rede</th><th class="num">Participação</th><th class="num">Saldo</th></tr></thead><tbody>${CH.filter(c=>AUD[c.k]&&c.k!=='em').map(c=>`<tr onclick="audK='${c.k}';location.hash='audiencia';renderAud()"><td><span class="chip"><span class="sw" style="background:${c.c}"></span>${c.n}</span></td><td class="num">${c.sh}%</td><td class="num">${AUD[c.k].sal>0?'+':''}${AUD[c.k].sal}</td></tr>`).join('')}</tbody>`;
+};
+const refresh=(fresh)=>{renderStrat();if(typeof renderOv==='function'){renderOv();if(location.hash==='#analises')renderAn()}kpis();renderHome();draw();renderFeed(fresh);renderTrend();renderCloud();renderSent();renderBoard();renderHist();renderPaper()};
+
+/* live tick */
+let since=0;
+setInterval(()=>{if(S.paused)return;since=0;hours[23]+=Math.round(2+rnd()*6*(S.crisis?3:1));feed.forEach(o=>o.t++);if(rnd()<.55){feed.unshift({p:POSTS[Math.floor(rnd()*POSTS.length)],t:0});feed=feed.slice(0,12);renderFeed(true)}else renderFeed(false);kpis();draw();$('#liveTxt').textContent='Ao vivo'},4000);
+setInterval(()=>{if(S.paused)return;since+=1;if(since>1)$('#liveTxt').textContent='Ao vivo · há '+since+' s'},1000);
+
+/* events */
+CH.forEach(c=>$('#can').insertAdjacentHTML('beforeend',`<option value="${c.k}">${c.n}</option>`));
+$('#per').onchange=e=>{S.per=+e.target.value;refresh()};
+$('#can').onchange=e=>{S.can=e.target.value;refresh()};
+$('#pause').onclick=e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Retomar':'Pausar';$('#live').classList.toggle('paused',S.paused);$('#liveTxt').textContent=S.paused?'Pausado':'Ao vivo'};
+$('#sim').onclick=crisis;
+$('#banX').onclick=()=>$('#banner').classList.remove('on');
+$('#consulta').onclick=()=>toast('Consulta criada: “Qual prazo de transição é justo para pequenos comércios?” Enviada ao canal de WhatsApp.');
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-go]');if(!b)return;
+if(b.dataset.reply)openReply(b.dataset.reply);
+if(b.dataset.mv){const p=PED.find(x=>x.id===b.dataset.mv);p.st=Math.min(3,p.st+1);if(p.st===3)p.ans='Ação concluída agora';refresh();toast('Pedido movido para “'+COLS[p.st]+'”.')}
+if(b.dataset.notify){const p=PED.find(x=>x.id===b.dataset.notify);toast('Aviso enviado às '+fmt(p.n)+' pessoas que fizeram este pedido.')}
+if(b.dataset.go)location.hash=b.dataset.go;
+if(b.dataset.word){wordF=wordF===b.dataset.word?null:b.dataset.word;renderCloud();renderFeed(false)}
+if(b.dataset.toast)toast(b.dataset.toast);
+if(b.dataset.clear){wordF=null;renderCloud();renderFeed(false)}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.rule!==undefined){RULES[+t.dataset.rule].on=t.checked;toast(RULES[+t.dataset.rule].n+(t.checked?' ativada.':' desativada.'))}if(t.dataset.rv!==undefined){RULES[+t.dataset.rv].v=+t.value;renderRules()}});
+
+
+/* raio-x */
+const RX={dias:['13/11','14/11','15/11','16/11','17/11','18/11','19/11','20/11','21/11','22/11','23/11'],
+com:[8420,3910,5880,9120,13760,6950,5410,1820,920,810,1710],neg:[null,null,null,68.2,57.4,33.0,11.2,15.1,18.4,12.6,9.1],
+ofe:[70,390,680,1020,700,180,60,16,15,9,8],dei:[2,31,180,295,210,48,10,3,3,1,1],raj:[38,40,0,190,52,12,9,6,0,0,0],
+sai:[2050,4310,8870,12400,11300,6100,3200,2500,2100,2300,null],
+tone:{'21/11':[62.1,16.0,1.6,9.4,10.9,0],'22/11':[66.0,21.4,0.9,6.1,5.6,0],'23/11':[79.1,11.8,0.6,4.2,4.0,0.3],'base':[42.0,56.5,0.2,0.4,0.6,0.3]},
+toneN:['Apoio à conta','Neutro','Só declara apoio a terceiro','Crítica de aliados','Negativo sem lado claro','Ataque de opositores'],
+toneC:['var(--s4)','var(--line)','var(--s5)','var(--hot)','var(--s7)','var(--s1)'],
+hours:[30,18,6,4,3,12,28,40,44,42,38,40,44,39,30,34,41,26,30,31,290,170,185,410],
+posts:[['11/11 16:06','Comissão aprova projeto de proteção a mulheres…',70,0,90],['17/11 14:57','Um debate franco sobre a polêmica da semana…',48,29,58],['18/11 12:42','Apresentei, junto com outra deputada, um projeto…',129,6,71],['23/11 20:03','A PEC do fim da escala 6x1 começa a ser votada hoje…',489,8,85],['23/11 22:54','Quem trabalha seis dias não tem tempo de viver…',400,10,82],['','Demais posts até 17/11, somados',147,20,61]],
+args:[['Confio no governo, estou com o governo',[13.9,16.3,28.3]],['Decepção, arrependimento do voto',[18.7,13.3,6.5]],['Divide o campo',[14.5,13.3,7.2]],['Faz o jogo do adversário',[6.0,4.1,3.6]],['Oportunismo, palanque',[1.8,4.1,5.8]],['Defende a medida ou critica o projeto',[12.0,11.2,21.0]],['Sem argumento identificável',[18.7,22.4,21.7]]],
+tags:[['#fimda6x1',14,'pr'],['#jornadajusta',11,'pr'],['#pecjá',9,''],['#chegadeoportunismo',6,'of'],['#trabalhadorunido',5,''],['#vidaalémdotrabalho',4,'pr'],['#votodistritalnão',4,''],['#foradapauta',3,'of'],['#comerciojusto',3,'']],
+likes:[['O governo precisa ouvir quem trabalha, não o mercado. Lamentável a demora.',1000,'22:56'],['Bancada necessária 🔥',784,'23:05'],['Finalmente alguém falando de quem trabalha no domingo',640,'22:56'],['Mais povo, menos mercado. Pelo fim da escala 6x1 🙌',511,'22:59']]};
+const vbars=(el,vals,opt={})=>{const mx=Math.max(...vals.filter(v=>v!=null))||1;$(el).innerHTML=vals.map((v,i)=>{const lab=opt.labels?opt.labels[i]:'';const showL=!opt.every||i%opt.every===0||i===vals.length-1;return`<div class="vb ${opt.cur===i?'cur':''} ${opt.mark&&opt.mark.includes(i)?'post':''}" title="${esc(lab)}: ${v==null?'sem dado':fmt(v)}">${opt.values&&v!=null?`<span class="vv">${v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fmt(v)}</span>`:''}${v==null?`<i style="height:30%;background:none;border:1px dashed var(--mute)"></i>`:`<i style="height:${v/mx*100}%">${opt.red?`<b style="height:${Math.min(100,opt.red[i]/v*100)}%"></b>`:''}</i>`}${showL?`<span class="lb">${esc(lab)}</span>`:''}</div>`}).join('')};
+const renderRX=()=>{const rede=$('#rxRede').value,tema=$('#rxTema').value,di=RX.dias.indexOf($('#rxDia').value);const m={ig:1,x:.62,tt:1.35,fb:.18}[rede]*({'Fim da escala 6x1':1,'Conta de água / Sabesp':.7,'Tarifa zero':.35}[tema]);
+const C=RX.com.map(v=>Math.round(v*m)),day=RX.dias[di],neg=RX.neg[di];const tn=RX.tone[day]||RX.tone['23/11'];
+$('#rxEye').textContent=`Raio-X · ${chan(rede).n} · ${tema} · dados de ${day}`;
+$('#rxTitle').textContent=neg==null?`${day}: começa a onda; ${fmt(C[di])} comentários e ${fmt(RX.ofe[di])} com hashtag da ofensiva`:`${day}: a conta volta ao tema; negativos em ${String(neg).replace('.',',')}% e ${Math.round(tn[0]/10)} em cada 10 comentários de apoio`;
+$('#rxSub').textContent=`O que aconteceu no ${chan(rede).n} desta conta sobre “${tema}”. Leitura parcial: o dia fecha à meia-noite e os posts da noite tiveram poucas horas.`;
+$('#rxFinds').innerHTML=[['Os dois posts da noite concentram a conversa',`Receberam ${fmt(Math.round(889*m))} comentários até a meia-noite, com 84% de apoio e 9% negativos.`],['A parcela de negativos caiu, mas o número por hora subiu com o volume',`Antes do primeiro post, 9,7% eram negativos; depois, 8,3%. O ritmo passou de 3 para 23 negativos por hora.`],['Um quarto dos negativos é declaração de confiança em terceiros','Comentários como “estou com o governo” contam como crítica de aliados, não como ataque.'],['Nenhum sinal de ação coordenada no dia','Sem rajadas; 99% dos ataques são textos únicos. O que se repete são mensagens de apoio.']].map(f=>`<div class="find"><b>${f[0]}</b>${f[1]}</div>`).join('');
+$('#rxKpis').innerHTML=(()=>{const pc=di>0?Math.round((C[di]/C[di-1]-1)*100):0;const pn=RX.neg[di-1];const dn=neg!=null&&pn!=null?(neg-pn):null;const pt=RX.tone[RX.dias[di-1]];
+return[['Comentários no dia',fmt(C[di]),di>0?arw(pc>=0?'up':'down','n',Math.abs(pc)+'%'):arw(null,'','')],
+['Em posts antigos','41%',arw(null,'','')],
+['Negativos',neg==null?'—':String(neg).replace('.',',')+'%',dn==null?arw(null,'',''):arw(dn<=0?'down':'up',dn<=0?'g':'b',Math.abs(dn).toFixed(1).replace('.',',')+' p.p.')],
+['Apoio',String(tn[0]).replace('.',',')+'%',pt?arw(tn[0]>=pt[0]?'up':'down',tn[0]>=pt[0]?'g':'b',Math.abs(tn[0]-pt[0]).toFixed(1).replace('.',',')+' p.p.'):arw(null,'','')],
+['Saldo de seguidores','−688',arw('down','b','688')]].map(k=>`<div class="kpi"><div class="top2"><span class="d">${k[0]}</span>${k[2]}</div><div class="v">${k[1]}</div></div>`).join('')})();
+vbars('#rxWave',C,{labels:RX.dias,values:true,cur:di,red:RX.ofe.map(v=>v*m)});
+$('#rxTable').innerHTML=`<thead><tr><th>Dia</th><th class="num">Comentários</th><th class="num">Negativos</th><th class="num">Hashtag da ofensiva</th><th class="num">“Deixando de seguir”</th><th class="num">Em rajada</th><th class="num">Saídas de seguidores</th></tr></thead><tbody>${RX.dias.map((d,i)=>`<tr ${i===di?'class="me"':''}><td>${d}</td><td class="num">${fmt(C[i])}</td><td class="num">${RX.neg[i]==null?'sem amostra':String(RX.neg[i]).replace('.',',')+'%'}</td><td class="num">${fmt(RX.ofe[i]*m)}</td><td class="num">${fmt(RX.dei[i]*m)}</td><td class="num">${fmt(RX.raj[i]*m)}</td><td class="num">${RX.sai[i]==null?'ainda sem dado':fmt(RX.sai[i]*m)}</td></tr>`).join('')}</tbody>`;
+$('#rxTone').innerHTML=['21/11','22/11','23/11','base'].map(k=>{const t=RX.tone[k];return`<div class="tone"><span><b>${k==='base'?'Antes da polêmica (01 a 10/11)':k}</b> · negativo ${(t[3]+t[4]+t[5]).toFixed(1).replace('.',',')}% · apoio ${String(t[0]).replace('.',',')}%</span><div class="stack">${t.map((v,i)=>`<span style="width:${v}%;background:${RX.toneC[i]}" title="${RX.toneN[i]}: ${v}%"></span>`).join('')}</div></div>`}).join('')+`<div class="legend">${RX.toneN.map((n,i)=>`<span class="chip"><span class="sw" style="background:${RX.toneC[i]}"></span>${n}</span>`).join('')}</div>`;
+$('#rxHourNote').textContent=`${day} · em verde, horas com post novo`;
+vbars('#rxHours',RX.hours.map(v=>Math.round(v*m)),{labels:RX.hours.map((_,i)=>String(i).padStart(2,'0')+'h'),every:3,mark:[20,22]});
+$('#rxPosts').innerHTML=`<div class="note">20:03 · A PEC do fim da escala 6x1 começa a ser votada hoje… (${fmt(537*m)} comentários)<br>22:54 · Quem trabalha seis dias não tem tempo de viver… (${fmt(433*m)} comentários)</div>`;
+$('#rxPostT').innerHTML=`<thead><tr><th>Publicado</th><th>Post</th><th class="num">Na amostra</th><th>Ataques</th><th class="num">Apoio</th></tr></thead><tbody>${RX.posts.map(p=>`<tr><td style="white-space:nowrap">${p[0]}</td><td>${esc(p[1])}</td><td class="num">${fmt(p[2]*m)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1;min-width:60px"><span style="width:${p[3]*3}%;background:var(--hot)"></span></div><b class="num">${p[3]}%</b></div></td><td class="num">${p[4]}%</td></tr>`).join('')}</tbody>`;
+$('#rxArgs').innerHTML=`<thead><tr><th>Argumento</th><th class="num">21/11</th><th class="num">22/11</th><th class="num">23/11</th></tr></thead><tbody>${RX.args.map(a=>`<tr><td>${a[0]}</td>${a[1].map(v=>`<td class="num">${String(v).replace('.',',')}%</td>`).join('')}</tr>`).join('')}</tbody>`;
+$('#rxTags').innerHTML=RX.tags.map(t=>`<span class="${t[2]}">${esc(t[0])} <b>${t[1]}</b></span>`).join('');
+$('#rxLikes').innerHTML=RX.likes.map(l=>`<div class="item"><span>${esc(l[0])}</span><span class="m">${fmt(l[1])} curtidas · ${l[2]}</span></div>`).join('');
+$('#rxBots').innerHTML=[['Velocidade','Nos posts do dia, o primeiro comentário chegou aos 63 e 25 segundos. Nenhum comentário nos primeiros 10 segundos.'],['Rajadas','Nenhuma no dia (o mesmo texto 8 vezes ou mais no mesmo minuto). Pico da série: 190 comentários em rajada em 16/11.'],['Texto repetido','1,4% dos ataques repetem outro comentário do dia; entre os apoios, 18,5%. O que se repete é apoio, não ataque.'],['Comentários por curtida','0,07 nos posts do dia, perto da mediana do perfil (0,06). Post muito acima disso gera mais discussão que aprovação.']].map(b=>`<div class="item"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('');
+vbars('#rxFollow',RX.sai.map(v=>v==null?null:Math.round(v*m)),{labels:RX.dias,every:2,values:false});
+$('#rxFollowNote').textContent='Caixa tracejada: a plataforma ainda não publicou o dado do último dia. Na leitura direta do perfil, o total caiu 688 em 24 horas.'};
+RX.dias.forEach(d=>$('#rxDia').insertAdjacentHTML('beforeend',`<option ${d==='23/11'?'selected':''}>${d}</option>`));
+['#rxRede','#rxTema','#rxDia'].forEach(id=>$(id).onchange=renderRX);
+$('#rxCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#rxTitle').textContent+'\n\n'+[...document.querySelectorAll('#rxFinds .find')].map(f=>'• '+f.innerText.replace('\n',': ')).join('\n'));toast('Boletim copiado.')}catch(e){toast('Não foi possível copiar aqui.')}};
+
+/* ===== stripe-style product layer ===== */
+const ID=(p,i)=>p+'_'+(('1Q'+(i*7919+104729).toString(36)+'Kx'+(i*31337).toString(36)).slice(0,14));
+const MSRC=[...POSTS,...CRISIS,
+['ig','Capital','A deputada falou o que todo trabalhador pensa. Compartilhando.','apoio','6x1'],
+['x','Capital','Mais uma vez fazendo palanque com a dor do povo.','raiva','6x1'],
+['tt','Grande SP','Alguém explica como fica a escala 12x36 nessa PEC?','dúvida','6x1'],
+['x','Interior','Mesmo texto colado em 40 posts: "chega de oportunismo".','raiva','6x1'],
+['ig','Campinas','Ônibus de graça mudaria a vida da minha mãe.','apoio','Tarifa zero'],
+['fb','Sorocaba','Quero saber quando abre vaga na creche do bairro.','pedido','Creche']];
+const SENT={apoio:['Positivo','g'],raiva:['Negativo','b'],dúvida:['Neutro','n'],pedido:['Pedido','p']};
+const MEN=MSRC.map((p,i)=>{const risk=p[2].includes('mesmo texto')||p[2].includes('palanque')?[91,78][i%2]:p[3]==='raiva'?40+((i*17)%35):5+((i*23)%30);return{id:ID('men',i+1),p,reach:Math.round(1200+((i*7717)%90000)),risk,min:i*9+2,resp:p[3]==='pedido'&&i%2===0}});
+let mF='todas';
+const MFILT=[['todas','Todas',25829],['pos','Positivas',14980],['neg','Negativas',4650],['resp','Precisam de resposta',1263],['rad','Possível ação coordenada',212]];
+const mPass=m=>mF==='todas'||(mF==='pos'&&m.p[3]==='apoio')||(mF==='neg'&&m.p[3]==='raiva')||(mF==='resp'&&m.p[3]==='pedido')||(mF==='rad'&&m.risk>=65);
+const when=min=>min<60?'há '+min+' min':min<1440?'hoje, '+String(23-Math.floor(min/60)).padStart(2,'0')+':'+String(59-min%60).padStart(2,'0'):'ontem';
+const sBadge=s=>{const[t,c]=SENT[s];return`<span class="st st-${c==='p'?'p':c}">${t}</span>`};
+const rBadge=r=>`<span class="risk ${r>=85?'r3':r>=65?'r2':'r1'}">${r}</span>`;
+const renderMen=()=>{$('#mFilt').innerHTML=MFILT.map(f=>`<button type="button" class="fchip" data-mf="${f[0]}" aria-pressed="${mF===f[0]}"><span>${f[1]}</span><b>${fmt(f[2])}</b></button>`).join('');
+const q=($('#mq').value||'').toLowerCase();const list=MEN.filter(m=>mPass(m)&&(!S.can||m.p[0]===S.can)&&(!q||(m.p[2]+m.p[4]+m.p[1]).toLowerCase().includes(q)));
+$('#mRede').textContent=S.can?chan(S.can).n:'Todas';
+$('#mRows').innerHTML=list.length?list.map(m=>`<tr data-men="${m.id}" tabindex="0"><td><span class="clip">${esc(m.p[2])}</span><span class="note">${esc(m.p[4])} · ${esc(m.p[1])}</span></td><td><span class="chip"><span class="sw" style="background:${chan(m.p[0]).c}"></span>${chan(m.p[0]).n}</span></td><td>${sBadge(m.p[3])}</td><td class="num">${fmt(m.reach)}</td><td class="num">${rBadge(m.risk)}</td><td style="white-space:nowrap">${when(m.min)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nenhuma menção com esses filtros.</td></tr>';
+renderDeck();$('#mCount').textContent=`Exibindo ${list.length} de ${fmt(MFILT.find(f=>f[0]===mF)[2])} resultados · dados simulados`};
+const COLDEF={todas:['Todas as menções',null,m=>true],ig:['Instagram','ig',m=>m.p[0]==='ig'],x:['X / Threads','x',m=>m.p[0]==='x'],tt:['TikTok','tt',m=>m.p[0]==='tt'],wa:['WhatsApp da conta','wa',m=>m.p[0]==='wa'],fb:['Facebook','fb',m=>m.p[0]==='fb'],neg:['Negativas',null,m=>m.p[3]==='raiva'],resp:['Precisam de resposta',null,m=>m.p[3]==='pedido'],alc:['Maior alcance',null,m=>m.reach>=40000],coord:['Possível ação coordenada',null,m=>m.risk>=65]};
+let COLS2=['todas','neg','resp','ig','x','tt','wa'],mMode='deck';
+const colIco=k=>COLDEF[k][1]?`<span class="sw" style="background:${chan(COLDEF[k][1]).c}"></span>`:`<span class="sw" style="background:var(--acc)"></span>`;
+const renderDeck=()=>{const q=($('#mq').value||'').toLowerCase();
+$('#addCol').innerHTML='<option value="">+ Adicionar coluna</option>'+Object.keys(COLDEF).filter(k=>!COLS2.includes(k)).map(k=>`<option value="${k}">${COLDEF[k][0]}</option>`).join('');
+$('#deck').innerHTML=COLS2.map(k=>{const list=MEN.filter(m=>COLDEF[k][2](m)&&(!S.can||m.p[0]===S.can)).sort(k==='alc'?(a,b)=>b.reach-a.reach:(a,b)=>a.min-b.min);
+return`<section class="dcol" aria-label="${COLDEF[k][0]}"><header>${colIco(k)}<h2>${COLDEF[k][0]}</h2><span class="cnt">${list.length}</span><button type="button" class="x" data-rmcol="${k}" aria-label="Remover coluna">×</button></header><div class="dbody">${list.length?list.map(m=>`<article class="dit" data-men="${m.id}" tabindex="0"><div class="dm"><span class="chip"><span class="sw" style="background:${chan(m.p[0]).c}"></span>${chan(m.p[0]).n}</span><span>${esc(m.p[1])}</span><span class="t">${when(m.min)}</span></div><p>${esc(m.p[2])}</p><div class="df">${sBadge(m.p[3])}<span>${esc(m.p[4])}</span><span class="r">${fmt(m.reach)} de alcance</span></div></article>`).join(''):'<p class="note" style="padding:16px">Nenhuma menção nesta coluna.</p>'}</div></section>`}).join('')+`<button type="button" class="dadd" onclick="document.getElementById('addCol').focus()">+ Adicionar coluna</button>`};
+const setMode=md=>{mMode=md;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===md));$('#deck').hidden=md!=='deck';$('#mTable').hidden=md!=='table';$('#addCol').style.display=md==='deck'?'':'none'};
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){setMode(m.dataset.mode);return}const r=e.target.closest('[data-rmcol]');if(r){COLS2=COLS2.filter(k=>k!==r.dataset.rmcol);renderDeck();toast('Coluna removida.')}});
+$('#addCol').onchange=e=>{const k=e.target.value;if(!k)return;COLS2.push(k);renderDeck();toast('Coluna adicionada: '+COLDEF[k][0]+'.');requestAnimationFrame(()=>{$('#deck').scrollLeft=$('#deck').scrollWidth})};
+const openMen=id=>{const m=MEN.find(x=>x.id===id);if(!m)return;const[c,r,t,e,pa]=m.p;
+$('#dwKind').textContent='Menção · '+chan(c).n;
+$('#dwBody').innerHTML=`<p class="dq">“${esc(t)}”</p><div class="ctl">${sBadge(e)}${rBadge(m.risk)}<span class="st st-n">${esc(pa)}</span></div>
+<div class="ctl"><button class="btn pri" type="button" data-dwreply="1">Responder</button><button class="btn" type="button" data-toast="Menção marcada como resolvida.">Marcar como resolvida</button><a class="btn" href="#raio-x">Ver no Raio-X</a></div>
+<h3>Detalhes</h3><dl class="dl"><dt>ID</dt><dd><code>${m.id}</code> <button class="lk2" type="button" data-copytxt="${m.id}">Copiar</button></dd><dt>Rede</dt><dd>${chan(c).n}</dd><dt>Região</dt><dd>${esc(r)}</dd><dt>Pauta</dt><dd>${esc(pa)}</dd><dt>Emoção</dt><dd>${{apoio:'Esperança',raiva:'Raiva',dúvida:'Dúvida',pedido:'Pedido direto'}[e]}</dd><dt>Alcance</dt><dd>${fmt(m.reach)} pessoas</dd><dt>Risco</dt><dd>${m.risk} de 99 · ${m.risk>=85?'sinalizada':m.risk>=65?'em revisão':'normal'}</dd><dt>Autor</dt><dd>Perfil público, anonimizado</dd></dl>
+<h3>Linha do tempo</h3><ol class="tl"><li><b>Coletada</b><span>${when(m.min)} · API oficial</span></li><li><b>Classificada por IA</b><span>sentimento, emoção e pauta · 0,8 s</span></li>${m.risk>=65?`<li class="warn"><b>Sinalizada como possível ação coordenada</b><span>regra: texto repetido em vários posts</span></li>`:''}<li class="${m.resp?'':'todo'}"><b>${m.resp?'Respondida':'Aguardando resposta'}</b><span>${m.resp?'pela equipe · Canal de WhatsApp':'—'}</span></li></ol>
+`;
+$('#drawer').hidden=false;$('#scrim').hidden=false;$('#dwX').focus()};
+const closeDw=()=>{$('#drawer').hidden=true;$('#scrim').hidden=true};
+
+/* radar */
+const RULES2=[{a:'Sinalizar',c:':mesmo_texto_no_minuto: >= 8',on:true,n:46},{a:'Sinalizar',c:':idade_da_conta_dias: < 7 and :hashtag_ofensiva: = true',on:true,n:118},{a:'Revisar',c:':pontuacao_risco: > 65',on:true,n:212},{a:'Revisar',c:':primeiro_comentario_segundos: < 10',on:false,n:9},{a:'Permitir',c:':perfil_verificado: = true',on:true,n:31}];
+const RHIST=[820,1640,2410,2980,3120,2870,2410,1980,1520,1180,860,610,420,300,210,150,96,61,38,22];
+const renderRadar=()=>{$('#rdKpis').innerHTML=[['Menções avaliadas','25.829',arw('up','n','32%')],['Em revisão','212',arw('down','g','18%')],['Sinalizadas','46',arw('down','g','61%')],['Perfis suspeitos','17',arw('down','g','9')]].map(k=>`<div class="kpi"><div class="top2"><span class="d">${k[0]}</span>${k[2]}</div><div class="v">${k[1]}</div></div>`).join('');
+const mx=Math.max(...RHIST);$('#rdHist').innerHTML=RHIST.map((v,i)=>{const sc=i*5;return`<div class="hb" title="Risco ${sc}–${sc+4}: ${fmt(v)} menções"><i style="height:${Math.max(2,v/mx*100)}%;background:${sc>=85?'var(--hot)':sc>=65?'var(--s4)':'#c0c8d2'}"></i>${i%4===0?`<span>${sc}</span>`:''}${sc===65?'<em></em>':''}</div>`}).join('');
+$('#rdSig').innerHTML=[['Texto idêntico em vários posts',38],['Conta criada há menos de 7 dias',27],['Hashtag de ofensiva conhecida',19],['Comentário nos primeiros 10 segundos',9],['Rajada no mesmo minuto',7]].map(([n,v])=>`<div class="row"><span>${n}</span><div class="bar"><span style="width:${v*2.4}%;background:var(--acc)"></span></div><span class="num">${v}%</span></div>`).join('');
+$('#rdRules').innerHTML=RULES2.map((r,i)=>`<div class="rule"><input type="checkbox" ${r.on?'checked':''} data-r2="${i}" aria-label="Ativar regra ${i+1}"><code class="rc"><b class="ra-${r.a}">${r.a}</b> se ${esc(r.c)}</code><span class="ctl"><span class="note">${fmt(r.n)} menções em 7 dias</span><button class="btn" type="button" data-toast="Regra testada nos últimos 30 dias: ${fmt(r.n*4)} menções corresponderiam.">Testar</button></span></div>`).join('');
+$('#rdRows').innerHTML=MEN.filter(m=>m.risk>=65).map(m=>`<tr data-men="${m.id}" tabindex="0"><td><span class="clip">${esc(m.p[2])}</span></td><td>${m.p[2].includes('mesmo texto')?'Texto idêntico em 40 posts':'Conta nova + hashtag de ofensiva'}</td><td class="num">${rBadge(m.risk)}</td><td>${m.risk>=85?'<span class="st st-b">Sinalizada</span>':'<span class="st st-y">Em revisão</span>'}</td></tr>`).join('')};
+$('#addRule').onclick=()=>{RULES2.push({a:'Revisar',c:':nome_da_conta: and :emocao: = "raiva" and :alcance: > 50000',on:true,n:3});renderRadar();toast('Regra adicionada. Edite as condições na linha nova.')};
+
+/* consultas (sigma) */
+const SCHEMA={mencoes:['id','rede','texto','sentimento','emocao','pauta','alcance','risco','criada_em'],perfis:['id','seguidores','idade_conta_dias','verificado'],pautas:['id','nome','crescimento_24h'],alertas:['id','regra','criado_em','status']};
+const TPL=[['Menções por rede',"select rede, count(*) as mencoes\nfrom mencoes\nwhere criada_em > now() - interval '7 days'\ngroup by rede\norder by mencoes desc;",'rede'],
+['Negativos por pauta',"select pauta, round(100.0 * avg(case when sentimento = 'negativo' then 1 else 0 end), 1) as pct_negativo\nfrom mencoes\ngroup by pauta\norder by pct_negativo desc;",'pauta'],
+['Menções por hora (hoje)',"select date_trunc('hour', criada_em) as hora, count(*) as mencoes\nfrom mencoes\nwhere criada_em::date = current_date\ngroup by 1 order by 1;",'hora'],
+['Perfis suspeitos',"select p.id, p.idade_conta_dias, count(*) as comentarios\nfrom mencoes m join perfis p on p.id = m.perfil_id\nwhere m.risco >= 85\ngroup by 1, 2 order by comentarios desc limit 5;",'perfis']];
+const RES={rede:[['rede','mencoes'],CH.map(c=>[c.n,Math.round(25829*c.sh/100)])],pauta:[['pauta','pct_negativo'],[['Conta de água / Sabesp',78.0],['Vagas em creche',45.0],['Violência contra a mulher',28.0],['#TarifaZero',12.0],['#FimDaEscala6x1',11.0],['#21DiasDeAtivismo',6.0]]],hora:[['hora','mencoes'],hours.map((v,i)=>[String(i).padStart(2,'0')+':00',v])],perfis:[['id','idade_conta_dias','comentarios'],[['prf_8hQ2x',3,41],['prf_2kL9m',5,38],['prf_7vN1c',2,33],['prf_4tR6p',6,27],['prf_9wE3s',4,19]]]};
+const runSQL=()=>{const q=$('#sql').value.toLowerCase();const t0=performance.now();let k=q.includes('perfis')?'perfis':q.includes('pauta')?'pauta':q.includes('hour')||q.includes('hora')?'hora':q.includes('rede')?'rede':null;
+if(!k){$('#resInfo').textContent='';$('#resChart').innerHTML='';$('#resT').innerHTML='<tbody><tr><td class="empty">No protótipo, as consultas funcionam a partir dos modelos acima. Na versão real, qualquer SQL roda sobre as suas tabelas.</td></tr></tbody>';return}
+const[cols,rows]=RES[k];const ni=cols.length-1,mx=Math.max(...rows.map(r=>r[ni]));
+$('#resInfo').textContent=`${rows.length} linhas · ${(12+Math.round(performance.now()-t0)+rows.length*3)} ms · dados simulados`;
+$('#resChart').innerHTML=k==='perfis'?'':rows.slice(0,k==='hora'?24:8).map(r=>`<div class="row"><span>${esc(r[0])}</span><div class="bar"><span style="width:${r[ni]/mx*100}%;background:var(--acc)"></span></div><span class="num">${typeof r[ni]==='number'&&r[ni]%1?String(r[ni]).replace('.',','):fmt(r[ni])}</span></div>`).join('');
+$('#resT').innerHTML=`<thead><tr>${cols.map((c,i)=>`<th class="${i?'num':''}"><code>${c}</code></th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${i?'num':''}">${typeof v==='number'?(v%1?String(v).replace('.',','):fmt(v)):esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>`};
+$('#schema').innerHTML=Object.entries(SCHEMA).map(([t,cs])=>`<details ${t==='mencoes'?'open':''}><summary><code>${t}</code></summary><ul>${cs.map(c=>`<li><code>${c}</code></li>`).join('')}</ul></details>`).join('');
+$('#tpl').innerHTML=TPL.map((t,i)=>`<button type="button" class="fchip" data-tpl="${i}" aria-pressed="${i===0}"><span>${t[0]}</span></button>`).join('');
+$('#sql').value=TPL[0][1];
+$('#run').onclick=runSQL;$('#sql').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();runSQL()}});
+
+/* developers */
+const EVT=['mention.created','mention.flagged','mention.replied','topic.emerging','alert.triggered','report.ready'];
+const EVENTS=Array.from({length:12},(_,i)=>{const t=[0,0,1,3,0,2,4,0,1,0,5,3][i];return{id:ID('evt',i+40),type:EVT[t],min:i*7+1}});
+const evBody=e=>JSON.stringify({id:e.id,object:'event',type:e.type,created:1795828000-e.min*60,livemode:false,data:{object:e.type.startsWith('mention')?{id:MEN[e.min%MEN.length].id,object:'mention',network:MEN[e.min%MEN.length].p[0],sentiment:SENT[MEN[e.min%MEN.length].p[3]][0].toLowerCase(),topic:MEN[e.min%MEN.length].p[4],risk_score:MEN[e.min%MEN.length].risk}:e.type==='topic.emerging'?{object:'topic',name:'Conta de água / Sabesp',growth_24h:3.4,sentiment_negative:0.78}:e.type==='alert.triggered'?{object:'alert',rule:'volume_spike',threshold:'200%/1h',observed:'340%/1h'}:{object:'report',name:'Boletim semanal',url:'https://escuta.app/r/rpt_7Kd2'}}},null,2);
+const renderDev=()=>{$('#keys').innerHTML=[['Chave publicável','esc_test_pk_51Qx7…a9Lm','há 2 min','12/11/2026'],['Chave secreta','esc_test_sk_••••••••••••3fRt','há 2 min','12/11/2026']].map((k,i)=>`<tr><td>${k[0]}</td><td><code>${k[1]}</code></td><td>${k[2]}</td><td>${k[3]}</td><td><button class="btn" type="button" data-toast="${i?'Chave secreta revelada por 30 s (protótipo).':'Chave copiada.'}">${i?'Revelar':'Copiar'}</button></td></tr>`).join('');
+$('#curl').textContent="curl https://api.escuta.app/v1/mentions \\\n  -u esc_test_sk_…3fRt: \\\n  -d sentiment=negativo \\\n  -d created[gte]=$(date -v-1d +%s) \\\n  -d limit=20 \\\n  -G";
+$('#hooks').innerHTML=[['https://crm.exemplo.org/webhooks/escuta','mention.created, mention.flagged','Ativo','0%'],['https://hooks.slack.com/services/…','alert.triggered, topic.emerging','Ativo','0,4%'],['https://api.exemplo.org/relatorios','report.ready','Desativado','—']].map(h=>`<tr><td><code>${esc(h[0])}</code></td><td>${h[1].split(', ').map(x=>`<code class="ev">${x}</code>`).join(' ')}</td><td><span class="st st-${h[2]==='Ativo'?'g':'n'}">${h[2]}</span></td><td class="num">${h[3]}</td></tr>`).join('');
+$('#evtypes').innerHTML=[['mention.created','Nova menção coletada e classificada'],['mention.flagged','O Radar sinalizou uma menção'],['mention.replied','A equipe respondeu uma menção ou pedido'],['topic.emerging','Uma pauta cresceu acima do normal'],['alert.triggered','Uma regra de alerta disparou'],['report.ready','Um relatório agendado ficou pronto']].map(e=>`<div class="row" style="grid-template-columns:minmax(0,13em) minmax(0,1fr)"><code class="ev">${e[0]}</code><span>${e[1]}</span></div>`).join('');
+$('#events').innerHTML=EVENTS.map((e,i)=>`<tr data-evt="${i}" tabindex="0"><td><code class="ev">${e.type}</code></td><td><code>${e.id}</code></td><td style="white-space:nowrap">${when(e.min)}</td></tr>`).join('');
+showEvt(0)};
+const showEvt=i=>{const e=EVENTS[i];$('#evTitle').textContent=e.type;$('#evJson').textContent=evBody(e);document.querySelectorAll('#events tr').forEach((r,j)=>r.classList.toggle('me',j===i))};
+
+/* connections */
+const CONN=[['ig','Instagram','Conectado','@conta · comentários, menções e DMs · sincronizado há 1 min'],['x','X / Threads','Conectado','busca por termos e perfil · sincronizado há 3 min'],['tt','TikTok','Conectado','comentários em vídeos próprios e busca · há 5 min'],['wa','WhatsApp Business','Conectado','mensagens recebidas no número da conta · tempo real'],['fb','Facebook','Conectado','página e comentários · o texto de terceiros não é entregue pela API'],['yt','YouTube','Disponível','comentários e menções em vídeos'],['nw','Imprensa e blogs','Disponível','portais de notícias, RSS e newsletters'],['tg','Telegram','Disponível','canais públicos']];
+const renderConn=()=>{$('#conns').innerHTML=CONN.map((c,i)=>`<div class="card conn"><div class="ctl" style="justify-content:space-between"><b>${c[1]}</b><span class="st st-${c[2]==='Conectado'?'g':'n'}">${c[2]}</span></div><span class="note">${c[3]}</span><div class="ctl">${c[2]==='Conectado'?`<button class="btn" type="button" data-toast="Configurações de ${c[1]}: termos, perfis e frequência.">Configurar</button>`:`<button class="btn pri" type="button" data-conn="${i}">Conectar</button>`}</div></div>`).join('')};
+
+/* events wiring */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mf],[data-men],[data-tpl],[data-tab],[data-evt],[data-copy],[data-copytxt],[data-conn],[data-dwreply]');if(!t)return;
+if(t.dataset.mf){mF=t.dataset.mf;renderMen()}
+if(t.dataset.men)openMen(t.dataset.men);
+if(t.dataset.tpl!==undefined){$('#sql').value=TPL[+t.dataset.tpl][1];document.querySelectorAll('#tpl .fchip').forEach(b=>b.setAttribute('aria-pressed',b===t));runSQL()}
+if(t.dataset.tab){document.querySelectorAll('#devTabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',b===t));['keys','hooks','events'].forEach(n=>$('#tab-'+n).hidden=n!==t.dataset.tab)}
+if(t.dataset.evt!==undefined)showEvt(+t.dataset.evt);
+if(t.dataset.copy||t.dataset.copytxt){const txt=t.dataset.copytxt||$('#'+t.dataset.copy).textContent;navigator.clipboard?.writeText(txt).then(()=>toast('Copiado.'),()=>toast('Não foi possível copiar aqui.'))}
+if(t.dataset.conn!==undefined){CONN[+t.dataset.conn][2]='Conectado';renderConn();toast(CONN[+t.dataset.conn][1]+' conectado. A primeira coleta leva alguns minutos.')}
+if(t.dataset.dwreply){closeDw();location.hash='pedidos';toast('Abra o pedido correspondente e clique em Responder.')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#drawer').hidden)closeDw();if(e.key==='Enter'&&e.target.dataset&&(e.target.dataset.men||e.target.dataset.evt!==undefined))e.target.click()});
+$('#scrim').onclick=closeDw;$('#dwX').onclick=closeDw;
+$('#mq').addEventListener('input',renderMen);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#mq').value=$('#q').value;location.hash='mencoes';renderMen()}});
+renderMen();
+
+/* insights */
+const NETS=['ig','x','tt','fb','wa'];
+const THEMES=[
+{t:'Fim da escala 6x1',v:[[64,38],[22,22],[58,24],[-12,6],[40,10]],say:{ig:'Relatos de cansaço e falta de tempo com a família; apoio emocional à proposta.',x:'Debate econômico: custo para empresas, produtividade, comparação com outros países.',tt:'Humor e vídeos de rotina de quem trabalha no domingo; muito compartilhamento.',fb:'Medo de demissão e de alta de preços; mais dúvidas do que apoio.',wa:'Dúvidas práticas: escala 12x36, banco de horas, quando começa a valer.'}},
+{t:'Conta de água / Sabesp',v:[[-48,30],[-82,28],[-70,22],[-55,8],[-10,12]],say:{ig:'Prints da conta e indignação com o reajuste.',x:'Críticas à privatização e cobrança de quem votou a favor.',tt:'Vídeos mostrando a conta; tom de revolta.',fb:'Reclamação com a empresa e pedidos de explicação.',wa:'Pedidos diretos: “cobrem a Sabesp”, “como contestar a conta”.'}},
+{t:'Tarifa zero',v:[[52,40],[30,30],[48,18],[38,6],[44,6]],say:{ig:'Apoio com exemplos de cidades que já adotaram.',x:'Apoio, com dúvidas sobre como financiar.',tt:'Apoio, com vídeos de trajeto e custo do ônibus.',fb:'Apoio moderado; preocupação com qualidade do transporte.',wa:'Apoio e pedidos de linhas específicas.'}},
+{t:'Violência contra a mulher',v:[[46,52],[18,20],[40,14],[22,8],[30,6]],say:{ig:'Apoio à rede de atendimento; pedidos de divulgação.',x:'Apoio, com ataques pontuais de perfis contrários.',tt:'Relatos pessoais e campanhas dos 21 Dias de Ativismo.',fb:'Apoio, compartilhamento em grupos de bairro.',wa:'Pedidos de contato da rede de apoio.'}},
+{t:'Vagas em creche',v:[[-18,20],[-10,8],[-22,6],[-30,16],[-26,50]],say:{ig:'Reclamações de fila e falta de vaga.',x:'Pouca conversa; críticas à gestão municipal.',tt:'Pouca conversa.',fb:'Mães relatando espera de mais de um ano.',wa:'Pedidos diretos por bairro e escola.'}}];
+let selTheme=1;
+const cellBg=v=>v>=40?'#c8ecb8':v>=15?'#e3f5d9':v>-15?'#ebeef1':v>-45?'#fbdde6':'#f7b9cb';
+const cons=th=>{const s=th.v.map(c=>c[0]);const sd=Math.sqrt(s.reduce((a,x)=>a+(x-s.reduce((p,q)=>p+q,0)/s.length)**2,0)/s.length);const same=s.every(x=>x>15)||s.every(x=>x<-15);return{idx:Math.max(0,Math.round(100-sd*1.6)),same}};
+const RECS=[
+{k:'Oportunidade',c:'g',t:'Fale do fim da 6x1 com histórias de quem trabalha no domingo',why:'No Instagram e no TikTok a audiência responde a relatos pessoais: 71% positivo, e posts com relato tiveram 2,3× mais engajamento que posts com dados.',nets:['ig','tt'],fmt:'Vídeo curto de 30 a 45 s com um trabalhador real',when:'Terça a quinta, 20h–22h',conf:'Alta',draft:'Vídeo: “Eu trabalho seis dias e folgo um. Meu filho já está dormindo quando eu chego.” Na sequência, a deputada explica em 20 segundos o que muda com o fim da escala 6x1 e convida: conte a sua história nos comentários.'},
+{k:'Risco',c:'b',t:'Responda sobre a conta de água antes que vire pauta do adversário',why:'78% das menções são negativas e 412 pessoas pediram uma posição. A crítica está no X e no TikTok; os pedidos chegam pelo WhatsApp.',nets:['x','wa'],fmt:'Fio no X com o que o mandato vai fazer + mensagem no canal de WhatsApp',when:'Hoje, até as 18h',conf:'Alta',draft:'Ouvimos mais de 400 pessoas sobre o aumento na conta de água. Vamos protocolar um requerimento de informação à Arsesp e cobrar a Sabesp publicamente. Acompanhe os próximos passos aqui.'},
+{k:'Ajuste de tom',c:'y',t:'No Facebook, explique o “como”, não só o “porquê”',why:'No Facebook o saldo sobre a 6x1 é negativo (−12) e 38% das menções são dúvidas. A audiência é mais velha e teme demissões.',nets:['fb'],fmt:'Post em perguntas e respostas: quem muda, quando, o que acontece com o salário',when:'Sábado de manhã',conf:'Média',draft:'Fim da escala 6x1: o que muda para você? 1) Quem trabalha seis dias passa a ter dois de folga. 2) O salário não pode ser reduzido. 3) Pequenos comércios terão prazo de transição. Ficou alguma dúvida? Pergunte aqui.'},
+{k:'Evite',c:'n',t:'Não responda aos ataques coordenados no X',why:'Foram detectados 46 comentários com o mesmo texto em vários posts. Responder amplia o alcance deles; a audiência real não está engajando com esses perfis.',nets:['x'],fmt:'Sem resposta; fixe um post com a posição do mandato',when:'—',conf:'Alta',draft:''}];
+const renderInsights=()=>{
+$('#recs').innerHTML=RECS.map((r,i)=>`<article class="rec"><div class="ctl" style="justify-content:space-between"><span class="st st-${r.c}">${r.k}</span><span class="note">Confiança ${r.conf.toLowerCase()}</span></div><h3>${esc(r.t)}</h3><p>${esc(r.why)}</p><dl class="dl sm"><dt>Onde</dt><dd>${r.nets.map(n=>`<span class="chip"><span class="sw" style="background:${chan(n).c}"></span>${chan(n).n}</span>`).join(' ')}</dd><dt>Formato</dt><dd>${esc(r.fmt)}</dd><dt>Quando</dt><dd>${esc(r.when)}</dd></dl><div class="ctl">${r.draft?`<button class="btn pri" type="button" data-draft="${i}">Criar rascunho</button>`:''}<a class="btn" href="#mencoes">Ver menções</a><button class="btn" type="button" data-dismiss="${i}">Dispensar</button></div></article>`).join('')||'<p class="note">Nenhuma recomendação pendente.</p>';
+const sameN=THEMES.filter(t=>cons(t).same).length;
+$('#consSum').innerHTML=`<span class="eyebrow">Principal achado</span><b>Em ${sameN} de ${THEMES.length} temas a audiência diz a mesma coisa em todas as redes.</b> As exceções são a 6x1, com apoio no Instagram e no TikTok mas dúvida no Facebook, e as creches, que quase só aparecem no WhatsApp.`;
+$('#matrix').innerHTML=`<thead><tr><th>Tema</th>${NETS.map(n=>`<th class="num">${chan(n).n.replace(' da conta','').replace(' / Threads','')}</th>`).join('')}<th>Consistência</th></tr></thead><tbody>${THEMES.map((th,i)=>{const c=cons(th);return`<tr data-theme="${i}" tabindex="0" class="${i===selTheme?'me':''}"><td>${esc(th.t)}</td>${th.v.map(([v,sh])=>`<td class="num cell" style="background:${cellBg(v)}"><b>${v>0?'+':''}${v}</b><small>${sh}%</small></td>`).join('')}<td><span class="st st-${c.same?'g':'y'}">${c.same?'Mesma mensagem':'Muda por rede'}</span> <span class="note">${c.idx}</span></td></tr>`}).join('')}</tbody>`;
+const th=THEMES[selTheme];$('#diffT').textContent='Tema selecionado: '+th.t+' · o que a audiência mais diz em cada rede';
+$('#diff').innerHTML=NETS.map((n,i)=>`<div class="dcol"><span class="chip"><span class="sw" style="background:${chan(n).c}"></span>${chan(n).n}</span><b style="color:${th.v[i][0]>15?'var(--goodtx)':th.v[i][0]<-15?'var(--badtx)':'var(--railink)'}">${th.v[i][0]>0?'+':''}${th.v[i][0]} · ${th.v[i][1]}% das menções</b><span>${esc(th.say[n])}</span></div>`).join('')};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-theme],[data-draft],[data-dismiss]');if(!t)return;
+if(t.dataset.theme!==undefined){selTheme=+t.dataset.theme;renderInsights()}
+if(t.dataset.dismiss!==undefined){RECS.splice(+t.dataset.dismiss,1);renderInsights();toast('Recomendação dispensada.')}
+if(t.dataset.draft!==undefined){const r=RECS[+t.dataset.draft];drafting=true;$('#dTitle').textContent='Rascunho: '+r.t;$('#dSub').textContent='Sugestão para '+r.nets.map(n=>chan(n).n).join(' e ')+' · '+r.fmt;$('#dTxt').value=r.draft;$('#dlg').showModal()}});
+renderInsights();
+
+/* routing */
+/* ===== chart helper ===== */
+const lineChart=(el,labels,series,fmtv)=>{const W=el.clientWidth||700,H=el.clientHeight||260,pl=48,pr=12,pt=12,pb=28,iw=W-pl-pr,ih=H-pt-pb;
+const all=series.flatMap(s=>s.v),mx=Math.max(...all)*1.1||1,n=labels.length;
+const X=i=>pl+(n<2?0:i*iw/(n-1)),Y=v=>pt+ih-(v/mx)*ih;
+const ticks=[0,.25,.5,.75,1].map(t=>t*mx);
+const step=Math.ceil(n/8);
+let g=ticks.map(t=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(t)}" y2="${Y(t)}" stroke="#ebeef1"/><text x="${pl-8}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="#687385">${fmtv(t)}</text>`).join('');
+g+=labels.map((l,i)=>i%step===0||i===n-1?`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#687385">${l}</text>`:'').join('');
+g+=series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="2" ${s.dash?'stroke-dasharray="4 4"':''} stroke-linejoin="round" stroke-linecap="round" points="${s.v.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`).join('');
+g+=`<line id="xh" y1="${pt}" y2="${pt+ih}" stroke="#c0c8d2" style="display:none"/>`+series.map((s,j)=>`<circle class="hp" data-j="${j}" r="4" fill="${s.c}" stroke="#fff" stroke-width="2" style="display:none"/>`).join('');
+el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${series.map(s=>s.name).join(', ')}">${g}<rect x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent"/></svg><div class="tip"></div>`;
+const svgE=el.querySelector('svg'),tip=el.querySelector('.tip'),xh=svgE.querySelector('#xh');
+svgE.onmousemove=e=>{const r=svgE.getBoundingClientRect(),x=e.clientX-r.left;let i=Math.round((x-pl)/iw*(n-1));i=Math.max(0,Math.min(n-1,i));
+xh.setAttribute('x1',X(i));xh.setAttribute('x2',X(i));xh.style.display='';svgE.querySelectorAll('.hp').forEach(c=>{const s=series[c.dataset.j];c.setAttribute('cx',X(i));c.setAttribute('cy',Y(s.v[i]));c.style.display=''});
+tip.innerHTML=`<b>${labels[i]}</b><br>`+series.map(s=>`${s.name}: ${fmtv(s.v[i])}`).join('<br>');tip.style.display='block';tip.style.left=Math.min(X(i)+12,W-170)+'px';tip.style.top='8px'};
+svgE.onmouseleave=()=>{tip.style.display='none';xh.style.display='none';svgE.querySelectorAll('.hp').forEach(c=>c.style.display='none')}};
+const seeded=(seed,n,base,amp,trend)=>{let x=seed;return Array.from({length:n},(_,i)=>{x=(x*9301+49297)%233280;return Math.max(0,base*(1+trend*i/n)+amp*base*((x/233280)-.5)+(i%7===5||i%7===6?-.08*base:0))})};
+const periodLabels=()=>{if(S.per<2)return Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+'h');const n=S.per<10?7:30,out=[],d=new Date(2026,10,29);for(let i=n-1;i>=0;i--){const t=new Date(d-i*864e5);out.push(String(t.getDate()).padStart(2,'0')+'/'+String(t.getMonth()+1).padStart(2,'0'))}return out};
+const nf=v=>v>=1e6?(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':v>=1e3?(v/1e3).toLocaleString('pt-BR',{maximumFractionDigits:v>=1e4?0:1})+' mil':Math.round(v).toLocaleString('pt-BR');
+
+/* ===== Análises ===== */
+let anM='men';
+const AN={men:['Menções',nf,1,3700,'32%'],alc:['Alcance',nf,2,355000,'18%'],eng:['Engajamento',v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',3,5.2,'0,4 p.p.']};
+const EMO2=[['Alegria',24,3],['Esperança',19,2],['Raiva',17,-4],['Tristeza',11,1],['Surpresa',9,2],['Medo',6,-1],['Nojo',4,0]];
+const SITES=[['g1.globo.com','Portal de notícias',142,'3,1 mi'],['folha.uol.com.br','Portal de notícias',96,'1,8 mi'],['brasildefato.com.br','Portal de notícias',71,'640 mil'],['metropoles.com','Portal de notícias',58,'1,2 mi'],['reddit.com/r/brasil','Fórum',44,'210 mil'],['blogdosindicato.org','Blog',31,'48 mil']];
+const PROF=[['@noticiasdazl','Instagram','Página de bairro','312 mil',38,'g'],['@economiasemfiltro','X / Threads','Comentarista','188 mil',27,'b'],['@profa.clara','TikTok','Criadora de conteúdo','540 mil',22,'g'],['@coletivotrampo','Instagram','Coletivo','96 mil',19,'g'],['@sp_agora','X / Threads','Página de notícias','1,1 mi',17,'n'],['@pai.de.dois','TikTok','Perfil pessoal','41 mil',12,'g']];
+const renderAn=()=>{const L=periodLabels(),n=L.length,hourly=S.per<2;const sc=hourly?1/24:1;
+$('#anNote').textContent=(hourly?'por hora · últimas 24 h':'por dia · '+(n===7?'últimos 7 dias':'últimos 30 dias'))+' · tracejado: período anterior';
+$('#anTabs').innerHTML=Object.entries(AN).map(([k,a])=>{const cur=seeded(a[2]*7,n,a[3]*(k==='eng'?1:sc),.35,.3);const tot=k==='eng'?cur.reduce((x,y)=>x+y,0)/n:cur.reduce((x,y)=>x+y,0);return`<button type="button" role="tab" aria-selected="${k===anM}" data-an="${k}"><span>${a[0]}</span><b>${a[1](tot)}</b>${arw('up','g',a[4])}</button>`}).join('');
+const a=AN[anM],base=a[3]*(anM==='eng'?1:sc);
+lineChart($('#anFig'),L,[{name:'Período anterior',c:'#c0c8d2',dash:1,v:seeded(a[2]*11,n,base*.78,.3,.1)},{name:'Período atual',c:'var(--acc)',v:seeded(a[2]*7,n,base,.35,.3)}],a[1]);
+const tot=seeded(7,n,3700*sc,.35,.3),pos=tot.map((v,i)=>v*(.52+.08*Math.sin(i/2))),neg=tot.map((v,i)=>v*(.16+(S.crisis&&i>n-3?.25:0)+.05*Math.cos(i/3)));
+lineChart($('#snFig'),L,[{name:'Positivo',c:'#635bff',v:pos},{name:'Negativo',c:'#2b2670',v:neg}],nf);
+const P=S.crisis?42:58,N=S.crisis?37:18,U=100-P-N;
+$('#pvn').innerHTML=`<div class="pvn"><div><span class="l">Positivo</span><b>${P}%</b></div><div><span class="l">Negativo</span><b>${N}%</b></div><div><span class="l">Saldo</span><b>${P-N>0?'+':''}${P-N}</b></div></div>
+<div class="stack" style="margin:12px 0 6px"><span style="width:${P}%;background:var(--pos)"></span><span style="width:${U}%;background:#e3e8ee"></span><span style="width:${N}%;background:var(--neg)"></span></div><p class="note" style="margin:0 0 14px">Neutro: ${U}%</p>
+<div class="rows">${CH.filter(c=>AUD[c.k]&&c.k!=='em').map(c=>{const sl=AUD[c.k].sal,p=Math.round(50+sl/2),q=Math.round((100-p)*.55);return`<div class="row pn"><span class="chip"><span class="sw" style="background:${c.c}"></span>${c.n}</span><div class="stack sm"><span style="width:${p}%;background:var(--pos)"></span><span style="width:${100-p-q}%;background:#e3e8ee"></span><span style="width:${q}%;background:var(--neg)"></span></div><span class="num">${sl>0?'+':''}${sl}</span></div>`}).join('')}</div>`;
+const em=S.crisis?EMO2.map(e=>e[0]==='Raiva'?[e[0],31,14]:e):EMO2,emx=Math.max(...em.map(e=>e[1]));
+$('#emo').innerHTML=em.map(([k,v,d])=>`<div class="row"><span>${k}</span><div class="bar"><span style="width:${v/emx*100}%;background:var(--acc)"></span></div><span class="num">${v}% ${d?arw(d>0?'up':'down','n',Math.abs(d)+' p.p.'):'<span class="d">0 p.p.</span>'}</span></div>`).join('');
+$('#tSites').innerHTML=`<thead><tr><th>#</th><th>Site</th><th>Tipo</th><th class="num">Menções</th><th class="num">Audiência</th></tr></thead><tbody>${SITES.map((s,i)=>`<tr><td class="note">${i+1}</td><td><b>${s[0]}</b></td><td style="white-space:nowrap">${s[1]}</td><td class="num">${s[2]}</td><td class="num">${s[3]}</td></tr>`).join('')}</tbody>`;
+$('#tProf').innerHTML=`<thead><tr><th>#</th><th>Perfil</th><th class="num">Seguidores</th><th class="num">Menções</th><th>Tom</th></tr></thead><tbody>${PROF.map((p,i)=>`<tr><td class="note">${i+1}</td><td><b>${p[0]}</b><span class="note" style="display:block">${p[2]} · ${p[1]}</span></td><td class="num">${p[3]}</td><td class="num">${p[4]}</td><td>${sBadge(p[5]==='g'?'apoio':p[5]==='b'?'raiva':'dúvida')}</td></tr>`).join('')}</tbody>`};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-an]');if(t){anM=t.dataset.an;renderAn()}});
+
+/* ===== Overview: brand score + trending ===== */
+const HASH=[['#FimDaEscala6x1',6840,180,'ig'],['#ContaDeAguaAbusiva',2310,340,'tt'],['#21DiasDeAtivismo',980,60,'ig'],['#TarifaZero',1490,22,'x'],['#VagaNaCreche',540,4,'wa'],['#SaudeNaZL',410,-12,'fb']];
+const renderOv=()=>{const bs=S.crisis?58:71,bd=S.crisis?-9:4;
+const comp=S.crisis?[['Sentimento',52,-14],['Alcance',78,6],['Engajamento',66,2],['Participação na conversa',61,3]]:[['Sentimento',74,5],['Alcance',72,4],['Engajamento',69,3],['Participação na conversa',64,4]];
+const C=2*Math.PI*52,off=C*(1-bs/100);
+$('#bscore').innerHTML=`<div class="bsring"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#ebeef1" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--acc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/></svg><div><b>${bs}</b><span>de 100</span></div></div>
+<div class="bsinfo"><div class="bshead">${arw(bd>0?'up':'down',bd>0?'g':'b',Math.abs(bd)+' pts')}<span class="note">vs período anterior · média do segmento: 62</span></div><div class="rows">${comp.map(([k,v,d])=>`<div class="row"><span>${k}</span><div class="bar"><span style="width:${v}%;background:var(--acc)"></span></div><span class="num">${v} ${arw(d>0?'up':'down',d>0?'g':'b',Math.abs(d)+'')}</span></div>`).join('')}</div><p class="note" style="margin:8px 0 0">Índice de 0 a 100 que combina sentimento, alcance, engajamento e participação na conversa.</p></div>`;
+const hx=Math.max(...HASH.map(h=>h[1]));
+$('#hTags').innerHTML=HASH.map((h,i)=>`<div class="row tg" style="cursor:pointer" title="Comparar com a concorrência" onclick="{const k=findCmp('${h[0]}');if(k){cmpK=k;renderCmp()}else{cmpK='geral';renderCmp()}location.hash='adversarios'}"><span class="note">${i+1}</span><span><b>${h[0]}</b><span class="note" style="display:block">${chan(h[3]).n}</span></span><span class="num">${fmt(h[1])}</span><span class="num">${arw(h[2]>=0?'up':'down',h[2]>=0?'g':'b',Math.abs(h[2])+'%')}</span></div>`).join('')};
+
+/* ===== Audiência extra ===== */
+const AUDX={renda:['Renda familiar estimada',['Até 2 salários mínimos','2 a 5 SM','5 a 10 SM','Mais de 10 SM']],ocup:['Ocupação',['Empregado CLT','Autônomo ou MEI','Servidor público','Estudante','Desempregado','Aposentado']],esc:['Nível educacional',['Fundamental','Médio','Superior','Pós-graduação']],int:['Tópicos de interesse',['Trabalho e direitos','Economia doméstica','Saúde','Educação','Transporte','Cultura e lazer','Esporte']]};
+const AUDXD={all:{renda:[38,41,15,6],ocup:[44,19,9,14,8,6],esc:[14,47,31,8],int:[62,48,37,29,24,21,18]},
+ig:{renda:[33,44,17,6],ocup:[46,20,9,16,6,3],esc:[10,45,36,9],int:[66,44,35,31,22,28,17]},
+x:{renda:[24,41,24,11],ocup:[41,18,15,14,6,6],esc:[6,34,44,16],int:[58,52,30,27,29,18,22]},
+tt:{renda:[46,39,11,4],ocup:[34,21,4,31,8,2],esc:[16,58,23,3],int:[71,41,22,34,19,36,24]},
+wa:{renda:[52,36,9,3],ocup:[47,17,8,5,11,12],esc:[24,52,20,4],int:[49,61,52,30,27,12,15]},
+fb:{renda:[49,37,11,3],ocup:[38,15,10,3,9,25],esc:[29,48,19,4],int:[44,57,55,26,22,15,20]},
+em:{renda:[30,43,19,8],ocup:[40,14,22,6,4,14],esc:[8,38,42,12],int:[41,47,58,38,20,10,8]}};
+const renderAudX=()=>{const d=AUDXD[audK],b=AUDXD.all,all=audK==='all';
+Object.keys(AUDX).forEach(k=>{const[t,L]=AUDX[k],mx=Math.max(...d[k]);$('#ax-'+k).innerHTML=L.map((n,i)=>{const v=d[k][i],m=b[k][i];return`<div class="row"><span>${n}</span><div class="bar"><span style="width:${v/mx*100}%;background:var(--acc)"></span></div><span class="num">${v}%${all?'':` <span class="note">${v-m>0?'+':''}${v-m} p.p.</span>`}</span></div>`}).join('')})};
+
+/* ===== Campanhas ===== */
+const CNETS=[['ig','Instagram',2200,'Carrossel ou Reels','19h'],['x','X / Threads',280,'Fio com 3 posts','12h'],['tt','TikTok',2200,'Vídeo curto (30–45 s)','21h'],['fb','Facebook',5000,'Post com imagem','18h'],['wa','WhatsApp da conta',1000,'Lista de transmissão','10h']];
+let CAMP=[['Fim da escala 6x1 — audiência pública',['ig','x','tt'],'Ativa','18/11 – 30/11','4.210','1,3 mi',52],['Conta de água: o que fazer',['wa','fb','x'],'Ativa','25/11 – 05/12','1.180','310 mil',-8],['Vagas em creche — cadastro',['wa','ig'],'Agendada','02/12 – 16/12','—','—',null],['Balanço do mandato 2026',['ig','x','tt','fb'],'Rascunho','—','—','—',null],['Tarifa zero no ônibus',['x','ig'],'Encerrada','01/10 – 31/10','2.960','820 mil',34]];
+let cSel=['ig','x','tt','wa'];
+const stCamp=s=>`<span class="st ${s==='Ativa'?'st-g':s==='Agendada'?'st-p':s==='Rascunho'?'st-n':'st-n'}">${s}</span>`;
+const renderCampList=()=>{const act=CAMP.filter(c=>c[2]==='Ativa').length;
+$('#cKpis').innerHTML=[['Campanhas ativas',String(act),arw()],['Menções geradas','5.390',arw('up','g','24%')],['Alcance das campanhas','1,6 mi',arw('up','g','15%')],['Saldo de sentimento','+31',arw('up','g','5')]].map(k=>`<div class="kpi"><div class="top2"><span class="d">${k[0]}</span>${k[2]}</div><div class="v">${k[1]}</div><div class="prev">últimos 30 dias</div></div>`).join('');
+$('#cList').innerHTML=`<thead><tr><th>Campanha</th><th>Redes</th><th>Status</th><th>Período</th><th class="num">Menções</th><th class="num">Alcance</th><th class="num">Saldo</th></tr></thead><tbody>${CAMP.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td><span class="nchips">${c[1].map(k=>`<span class="sw" title="${chan(k).n}" style="background:${chan(k).c}"></span>`).join('')}</span> <span class="note">${c[1].map(k=>chan(k).n.split(' ')[0]).join(', ')}</span></td><td>${stCamp(c[2])}</td><td style="white-space:nowrap">${c[3]}</td><td class="num">${c[4]}</td><td class="num">${c[5]}</td><td class="num">${c[6]==null?'—':(c[6]>0?'+':'')+c[6]}</td></tr>`).join('')}</tbody>`};
+const adapt=(k,msg,tag)=>{const m=msg.trim();
+if(k==='x'){const parts=m.match(/[^.!?]+[.!?]?/g)||[m];return parts.slice(0,3).map((p,i)=>`${i+1}/${Math.min(3,parts.length)} ${p.trim()}`).join('\n\n')+' '+tag}
+if(k==='ig')return m+'\n\nComente com a sua história ou mande por direct.\n\n'+tag+' #direitostrabalhistas #saopaulo';
+if(k==='tt')return 'GANCHO (0–3 s): "Quantos domingos você trabalhou este ano?"\nDESENVOLVIMENTO: '+m+'\nCHAMADA: comente sua história.\nLegenda: '+tag;
+if(k==='wa')return 'Oi! Aqui é a equipe do mandato. '+m+'\n\nResponda esta mensagem com a sua história. Para não receber mais, responda SAIR.';
+return m+'\n\n'+tag};
+const renderPrev=()=>{const msg=$('#cMsg').value,tag=$('#cTag').value;
+$('#cNets').innerHTML=CNETS.map(n=>`<label class="netc"><input type="checkbox" value="${n[0]}" ${cSel.includes(n[0])?'checked':''}><span class="sw" style="background:${chan(n[0]).c}"></span>${n[1]}</label>`).join('');
+$('#cPrev').innerHTML=cSel.length?CNETS.filter(n=>cSel.includes(n[0])).map(n=>{const t=adapt(n[0],msg,tag);return`<div class="pv"><header><span class="chip"><span class="sw" style="background:${chan(n[0]).c}"></span>${n[1]}</span><span class="note">${n[3]} · melhor horário ${n[4]}</span></header><textarea rows="4" data-pv="${n[0]}">${esc(t)}</textarea><div class="note pvc" data-pvc="${n[0]}">${t.length} / ${n[2]} caracteres</div></div>`}).join(''):'<p class="note">Escolha ao menos uma rede.</p>'};
+document.addEventListener('change',e=>{if(e.target.closest('#cNets')){cSel=[...document.querySelectorAll('#cNets input:checked')].map(i=>i.value);renderPrev()}});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.pv;if(k){const lim=CNETS.find(n=>n[0]===k)[2],c=document.querySelector(`[data-pvc="${k}"]`);c.textContent=e.target.value.length+' / '+lim+' caracteres';c.classList.toggle('over',e.target.value.length>lim)}});
+$('#cAdapt').onclick=()=>{renderPrev();toast('Textos adaptados para '+cSel.length+' redes.')};
+$('#cNew').onclick=()=>{$('#cComp').scrollIntoView({behavior:'smooth',block:'start'});$('#cName').focus({preventScroll:true})};
+const saveCamp=st=>{if(!cSel.length){toast('Escolha ao menos uma rede.');return}const d=$('#cWhen').value;const dd=d?d.slice(8,10)+'/'+d.slice(5,7):'—';CAMP.unshift([$('#cName').value||'Campanha sem nome',[...cSel],st,st==='Agendada'?dd+' – ':'—','—','—',null]);renderCampList();toast(st==='Agendada'?'Campanha agendada em '+cSel.length+' redes.':'Rascunho salvo.');$('#cList').scrollIntoView({behavior:'smooth',block:'center'})};
+$('#cGo').onclick=()=>saveCamp('Agendada');$('#cDraft').onclick=()=>saveCamp('Rascunho');
+renderCampList();renderPrev();renderAudX();renderOv();addEventListener('resize',()=>{if(location.hash==='#analises')renderAn()});
+
+/* ===== Comparativo por recorte ===== */
+const ACC=[['Esta conta','var(--acc)'],['Parlamentar A (mesmo campo)','#8d8ad6'],['Parlamentar B (oposição)','#2b2670'],['Parlamentar C (centro)','#c0c8d2']];
+const POS={f:['A favor','st-g'],c:['Contra','st-b'],n:['Neutro','st-n'],x:['Não falou','st-n']};
+// por conta: [menções, var%, positivo%, engajamento%, posição, resumo, [argumentos], [post, rede, interações]]
+const CMPD={
+geral:{t:'Geral',find:'<b>Esta conta cresce mais rápido que os pares (+32%)</b> e tem o segundo maior saldo, mas o Parlamentar B ainda lidera em volume com a pauta de segurança.',
+a:[[18400,32,58,5.2,null,'Concentra a conversa na jornada 6x1 e em serviços públicos da Grande SP.',['6x1','Conta de água','Saúde na ZL'],['Trabalhar 6 dias e folgar 1 tira tempo de família. Conte a sua história.','Instagram','48 mil']],
+[14100,12,61,4.1,null,'Fala de mobilidade e tarifa zero; tom propositivo, com vídeos curtos.',['Tarifa zero','Mobilidade','Juventude'],['Ônibus de graça já funciona em 100 cidades. Por que não em SP?','TikTok','31 mil']],
+[26300,-4,39,3.3,null,'Domina segurança pública e critica gastos; alto volume, sentimento dividido.',['Segurança','Gastos públicos','Impostos'],['Enquanto falam de folga, o cidadão não consegue andar na rua em paz.','X / Threads','22 mil']],
+[6200,8,52,2.7,null,'Pauta saúde e gestão; pouca presença fora do Facebook.',['Saúde','Gestão','UBS'],['Fila de 90 dias para especialista é inaceitável.','Facebook','6 mil']]],oth:[]},
+'6x1':{t:'Fim da escala 6x1',tags:['#FimDaEscala6x1','#VidaAlemDoTrabalho'],find:'<b>Esta conta é dona do tema: 57% de tudo o que os quatro perfis disseram sobre a 6x1.</b> O Parlamentar B ataca a proposta pelo custo para pequenos negócios; esse é o argumento a responder.',
+a:[[6840,180,71,7.4,'f','Defende o fim da escala com histórias pessoais de trabalhadores e convida a audiência a contar a sua.',['Tempo com a família','Saúde mental','Produtividade'],['Trabalho de domingo a domingo com uma folga. Não vejo meu filho acordado.','Instagram','48 mil']],
+[2210,64,68,5.9,'f','Apoia, mas foca na transição gradual e cita experiências de outros países.',['Transição gradual','Exemplos internacionais'],['Portugal e Chile já reduziram a jornada. Dá pra fazer com planejamento.','TikTok','18 mil']],
+[2470,41,22,4.8,'c','É contra: argumenta que a mudança quebra pequenos comércios e gera demissões.',['Custo para o pequeno negócio','Desemprego','Inflação'],['Quem vai pagar a conta da padaria do bairro? O dono vai demitir.','X / Threads','26 mil']],
+[460,5,49,2.1,'n','Neutro: pede estudo de impacto antes de votar.',['Estudo de impacto'],['Antes de votar, precisamos de números sobre emprego.','Facebook','2 mil']]],
+oth:[['@economiasemfiltro','X / Threads','Comentarista','c','Diz que a medida aumenta custos e informalidade.','14 mil'],['@profa.clara','TikTok','Criadora de conteúdo','f','Explica a proposta em 60 s; vídeo mais compartilhado do tema.','92 mil'],['@noticiasdazl','Instagram','Página de bairro','f','Reúne depoimentos de trabalhadores do comércio local.','21 mil'],['@sp_agora','X / Threads','Página de notícias','n','Noticia a tramitação sem posicionamento.','9 mil']]},
+agua:{t:'Conta de água',tags:['#ContaDeAguaAbusiva','#Sabesp'],find:'<b>O tema está crescendo (+340%) e nenhum dos pares se posicionou com força.</b> Esta conta tem 41% da conversa, mas o saldo é negativo: a audiência cobra resposta, não apoio.',
+a:[[2310,340,8,6.2,'f','Critica o reajuste e promete fiscalizar; recebe cobranças por ação concreta.',['Reajuste abusivo','Privatização','Fiscalização'],['Minha conta dobrou depois da privatização. Alguém vai cobrar a Sabesp?','TikTok','33 mil']],
+[620,90,35,3.4,'f','Pede audiência pública na Câmara.',['Audiência pública'],['Protocolamos pedido de audiência sobre o reajuste.','Instagram','7 mil']],
+[1980,120,18,4.0,'c','Defende a privatização e culpa a gestão anterior pelo aumento.',['Gestão anterior','Investimento'],['O reajuste é herança da má gestão. A privatização vai trazer investimento.','X / Threads','15 mil']],
+[740,60,22,2.2,'n','Pede transparência nos cálculos da tarifa.',['Transparência'],['Queremos ver a planilha do reajuste.','Facebook','3 mil']]],
+oth:[['@noticiasdazl','Instagram','Página de bairro','c','Publica fotos de contas com valores dobrados.','36 mil'],['@sp_agora','X / Threads','Página de notícias','n','Explica o reajuste aprovado pela agência reguladora.','11 mil'],['@pai.de.dois','TikTok','Perfil pessoal','c','Vídeo viral comparando contas antes e depois.','58 mil']]},
+tarifa:{t:'Tarifa zero',tags:['#TarifaZero'],find:'<b>O Parlamentar A lidera o tema (52% da conversa)</b> e esta conta quase não aparece. Há espaço para apoiar sem disputar: o público dos dois é o mesmo.',
+a:[[380,22,63,3.1,'f','Menciona pontualmente, sem campanha própria.',['Mobilidade'],['Ônibus de graça mudaria a vida da minha mãe.','Instagram','4 mil']],
+[2840,48,66,6.8,'f','Pauta principal: vídeos e dados de cidades que já adotaram.',['100 cidades já têm','Economia para a família','Meio ambiente'],['Ônibus de graça já funciona em 100 cidades. Por que não em SP?','TikTok','31 mil']],
+[1650,15,24,3.9,'c','Chama de populismo e questiona a fonte do dinheiro.',['Custo','Populismo'],['Nada é de graça: alguém paga a tarifa zero.','X / Threads','12 mil']],
+[590,4,47,1.9,'n','Defende estudo de viabilidade.',['Viabilidade'],['Precisamos de um estudo sério antes.','Facebook','1 mil']]],
+oth:[['@coletivotrampo','Instagram','Coletivo','f','Organiza ato pela tarifa zero.','8 mil'],['@economiasemfiltro','X / Threads','Comentarista','c','Calcula o custo para a prefeitura.','10 mil']]},
+seg:{t:'Segurança pública',tags:['#SegurancaJa'],find:'<b>O Parlamentar B domina o tema (78%) e esta conta está ausente.</b> Entrar só faz sentido ligando segurança a pautas já fortes, como iluminação e transporte noturno.',
+a:[[0,0,0,0,'x','Não falou sobre o tema no período.',[],null],
+[420,10,51,2.6,'f','Fala de prevenção e iluminação pública.',['Prevenção','Iluminação'],['Rua iluminada é rua mais segura.','Instagram','3 mil']],
+[9800,6,44,4.4,'f','Defende mais policiamento e penas mais duras.',['Policiamento','Penas'],['O cidadão não consegue andar na rua em paz.','X / Threads','22 mil']],
+[310,2,50,1.5,'n','Cita dados da secretaria sem se posicionar.',['Dados oficiais'],['Os números de roubo caíram 4% no ano.','Facebook','1 mil']]],
+oth:[['@sp_agora','X / Threads','Página de notícias','n','Cobre ocorrências diárias.','19 mil']]}};
+const CMPKEYS=['geral','6x1','agua','tarifa','seg'];
+let cmpK='geral';
+const findCmp=q=>{q=q.trim().toLowerCase().replace(/^#/,'');if(!q)return null;return CMPKEYS.find(k=>CMPD[k].t.toLowerCase().includes(q)||(CMPD[k].tags||[]).some(t=>t.toLowerCase().includes(q)))};
+const renderCmp=()=>{const D=CMPD[cmpK],geral=cmpK==='geral',tot=D.a.reduce((x,a)=>x+a[0],0)||1;
+$('#cmpTabs').innerHTML=CMPKEYS.map(k=>`<button type="button" role="tab" aria-selected="${k===cmpK}" data-cmp="${k}">${CMPD[k].t}</button>`).join('');
+$('#cmpL').innerHTML=CMPKEYS.filter(k=>k!=='geral').flatMap(k=>[CMPD[k].t,...(CMPD[k].tags||[])]).map(t=>`<option value="${t}">`).join('');
+$('#cmpFind').innerHTML=D.find;
+const me=D.a[0],rank=[...D.a].sort((a,b)=>b[0]-a[0]).indexOf(me)+1,sh=Math.round(me[0]/tot*100);
+$('#cmpK').innerHTML=[['Participação na conversa',sh+'%',geral?'entre as 4 contas':'no recorte'],['Posição em volume',rank+'º de 4',fmt(me[0])+' menções'],['Positivo',me[2]+'%','média dos pares '+Math.round(D.a.slice(1).reduce((x,a)=>x+a[2],0)/3)+'%'],['Engajamento',me[3].toLocaleString('pt-BR')+'%','média dos pares '+(D.a.slice(1).reduce((x,a)=>x+a[3],0)/3).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%']].map(k=>`<div class="kpi"><div class="top2"><span class="d">${k[0]}</span></div><div class="v">${k[1]}</div><div class="prev">${k[2]}</div></div>`).join('');
+$('#cmpSovN').textContent=(geral?'todas as menções das 4 contas':'menções sobre '+D.t+(D.tags?' e '+D.tags.join(', '):''))+' · 7 dias';
+$('#cmpSov').innerHTML=D.a.map((a,i)=>a[0]?`<span style="width:${a[0]/tot*100}%;background:${ACC[i][1]}" title="${ACC[i][0]}"></span>`:'').join('');
+$('#cmpSovL').innerHTML=D.a.map((a,i)=>`<span class="chip"><span class="sw" style="background:${ACC[i][1]}"></span>${ACC[i][0]} ${Math.round(a[0]/tot*100)}%</span>`).join('');
+$('#cmpTN').textContent=geral?'menções, variação, sentimento e engajamento · 7 dias':'só menções sobre '+D.t+' · 7 dias';
+$('#cmpT').innerHTML=`<thead><tr><th>Conta</th><th class="num">Menções</th><th class="num">Participação</th><th class="num">Variação</th><th class="num">Positivo</th><th class="num">Engajamento</th>${geral?'<th>Tema que mais puxa</th>':'<th>Posição</th>'}</tr></thead><tbody>${D.a.map((a,i)=>`<tr${i===0?' class="me"':''}><td><span class="chip"><span class="sw" style="background:${ACC[i][1]}"></span>${i===0?'<b>'+ACC[i][0]+'</b>':ACC[i][0]}</span></td><td class="num">${a[0]?fmt(a[0]):'—'}</td><td class="num">${Math.round(a[0]/tot*100)}%</td><td class="num">${a[0]?(a[1]>=0?arw('up','g',a[1]+'%'):arw('down','b',-a[1]+'%')):'—'}</td><td class="num">${a[0]?a[2]+'%':'—'}</td><td class="num">${a[0]?a[3].toLocaleString('pt-BR')+'%':'—'}</td><td>${geral?esc(a[6][0]):`<span class="st ${POS[a[4]][1]}">${POS[a[4]][0]}</span>`}</td></tr>`).join('')}</tbody>`;
+$('#cmpSayN').textContent=geral?'resumo do discurso de cada conta no período':'resumo, argumentos e publicação de maior alcance sobre '+D.t;
+$('#cmpSay').innerHTML=D.a.map((a,i)=>`<article class="say${i===0?' me':''}"><header><span class="chip"><span class="sw" style="background:${ACC[i][1]}"></span>${ACC[i][0]}</span>${a[4]?`<span class="st ${POS[a[4]][1]}">${POS[a[4]][0]}</span>`:''}</header><p>${esc(a[5])}</p>${a[6].length?`<div class="args">${a[6].map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}${a[7]?`<blockquote>“${esc(a[7][0])}”<footer>${a[7][1]} · ${a[7][2]} interações</footer></blockquote>`:''}</article>`).join('');
+$('#cmpOthC').style.display=geral?'none':'';
+$('#cmpOth').innerHTML=D.oth.map(o=>`<article class="say"><header><span><b>${o[0]}</b> <span class="note">${o[2]} · ${o[1]}</span></span><span class="st ${POS[o[3]][1]}">${POS[o[3]][0]}</span></header><p>${esc(o[4])}</p><span class="note">${o[5]} interações</span></article>`).join('')};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-cmp]');if(t){cmpK=t.dataset.cmp;$('#cmpQ').value='';renderCmp()}});
+$('#cmpQ').addEventListener('change',e=>{const k=findCmp(e.target.value);if(k){cmpK=k;renderCmp()}else if(e.target.value.trim())toast('Ainda não há dados para "'+e.target.value.trim()+'". Crie um monitoramento para acompanhar.')});
+$('#cmpQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.dispatchEvent(new Event('change'))});
+renderCmp();
+
+const VIEWS=['painel','analises','insights','mencoes','pautas','raio-x','audiencia','campanhas','adversarios'];
+const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));if(v==='analises')requestAnimationFrame(renderAn);document.querySelectorAll('.rail a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(a11y(v))draw();$('main').scrollTop=0};
+const a11y=v=>{document.querySelectorAll('.rail a').forEach(a=>{if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','page')});return v==='painel'};
+addEventListener('hashchange',route);
+renderRules();refresh();renderRX();route();
+}
+</script>
+</body>
+</html>
