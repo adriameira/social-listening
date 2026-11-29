@@ -15,7 +15,7 @@ Protótipo navegável do **Escuta**, uma plataforma de social listening para qua
 | Menções | Colunas por rede e filtro (estilo TweetDeck) ou tabela |
 | Audiência e perfis | Gênero, idade, localização, renda, ocupação, escolaridade e interesses, no geral e por rede |
 | Campanhas | Criação de campanha unificada, com adaptação automática do texto para cada rede |
-| Mapa de opiniões | Inspirado no Pol.is e no vTaiwan: grupos de opinião por tema num mapa, afirmações de consenso e de divergência, votos por grupo e prévia da consulta pública |
+| Mapa de opiniões | Inspirado no Pol.is e no vTaiwan, com opiniões extraídas das redes: temas escolhidos a partir dos trending topics, grupos de opinião num mapa, posição da conta e dos concorrentes, perfis em destaque por grupo, quem lidera em cada rede, consenso e divergência |
 | Pautas, Raio-X, Comparativo | Aprofundamento por tema, raio-x de uma publicação e comparação com a concorrência, no geral ou por tema/hashtag |
 
 ## Como rodar localmente
