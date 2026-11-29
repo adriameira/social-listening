@@ -406,6 +406,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pcard{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--bg);color:inherit;text-decoration:none;transition:border-color .15s}
 .pcard:hover{border-color:var(--acc)}.pcard .st{align-self:flex-start}.pcard h3{font-size:15px;font-weight:600;margin:4px 0 0;line-height:1.35}
 .pcard .ev{font-size:13px;color:var(--mute);margin:0;font-variant-numeric:tabular-nums}.pcard .act{font-size:14px;margin:6px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.pcard .ptop{display:flex;justify-content:space-between;align-items:center;gap:8px}.pcard .due{font-size:12px;font-weight:600;color:var(--railink);display:inline-flex;align-items:center;gap:4px}.pcard .due::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.pcard .imp{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--acc);margin:2px 0 0}
+.pcard .pact{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}.pcard .pact .lnk{margin:0;font-size:13px}
+.pcard h3{font-size:16px!important}
 .pcard .act span{display:block;font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
 .tnum{display:flex;gap:32px;margin-bottom:8px}.tnum .l{font-size:13px;color:var(--mute)}.tnum .v{font-size:20px;font-weight:600}.tnum .v.prev{color:var(--mute)}
 .ph{flex-wrap:nowrap}.ph>div:first-child{min-width:0}.ph .ctl{flex-shrink:0;flex-wrap:nowrap}
@@ -482,6 +486,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .say blockquote footer{font-size:12px;color:var(--mute);margin-top:4px}
 .bsradar{flex:none;display:flex;flex-direction:column;gap:6px}.bsradar svg{max-width:100%;height:auto;overflow:visible}
 .bsnum{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}.bsnum b{font-size:40px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}.bsnum span{color:var(--mute);font-size:14px}
+.hi{margin:0 0 20px;min-height:1.2em}.hi .caret{display:inline-block;width:2px;height:.9em;background:var(--acc);margin-left:3px;vertical-align:-.08em;animation:blink 1s step-end infinite}@keyframes blink{50%{opacity:0}}
 </style>
 </head>
 <body>
@@ -510,7 +515,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 
 
-<div class="sec" style="align-items:flex-end;padding-bottom:14px"><h1 style="margin:0">Visão geral</h1><div class="pills"><span class="pill">Período <b id="pPer">Últimos 7 dias</b></span><span class="pill">Canal <b id="pCan">Todos</b></span></div></div>
+<h1 class="hi" id="hi" aria-label="Olá, Camila!">Olá, Camila!</h1>
+<div class="sec"><h2>Visão geral</h2><div class="pills"><span class="pill">Período <b id="pPer">Últimos 7 dias</b></span><span class="pill">Canal <b id="pCan">Todos</b></span></div></div>
 <div class="kpis" id="kpis"></div>
 
 
@@ -892,9 +898,11 @@ HIST.unshift(['agora','Conta de água / Sabesp: +340% em 1 h, 31% de raiva','Pic
 $('#banTxt').textContent='menções sobre a conta de água da Sabesp subiram 340% na última hora, com 31% de raiva. Aviso enviado ao WhatsApp da equipe.';$('#banner').classList.add('on');refresh(true);toast('Alerta enviado ao WhatsApp da equipe.')};
 
 const renderStrat=()=>{
-const P=S.crisis?[['Risco','b','Pico de reclamações sobre a conta de água','+340% em 1 h · 31% de raiva · Grande SP','Publicar posicionamento hoje no X e no WhatsApp.'],['Oportunidade','g','Fim da escala 6x1 segue como pauta de maior apoio','38% das menções · saldo +62','Manter a pauta no Instagram e no TikTok.'],['Tendência','n','TikTok é a rede que mais cresce','+64% menções · 49% têm 16–24 anos','Adaptar conteúdo em vídeo curto.']]
-:[['Oportunidade','g','Fim da escala 6x1 une a audiência em todas as redes','38% das menções · saldo +62','Histórias pessoais no Instagram e no TikTok.'],['Risco','b','Conta de água cresce com tom negativo','+120% em 24 h · saldo −35','Responder no X e no WhatsApp ainda esta semana.'],['Tendência','n','TikTok é a rede que mais cresce','+64% menções · 49% têm 16–24 anos','Adaptar conteúdo em vídeo curto.']];
-$('#prio').innerHTML=P.map(([k,c,t,e,a])=>`<a class="pcard" href="#insights"><span class="st st-${c}">${k}</span><h3>${esc(t)}</h3><p class="ev">${esc(e)}</p><p class="act"><span>Ação sugerida</span>${esc(a)}</p></a>`).join('');
+const P=[
+{k:'Oportunidade',c:'g',due:'Hoje, até 19h',t:'Publique uma história sobre a 6x1 no Instagram e no TikTok',why:'A pauta une a audiência em todas as redes: 38% das menções e saldo +62.',imp:'+40 mil de alcance estimado',cta:'Criar campanha',act:'camp6x1',sec:'Ver pauta',href:'#pautas'},
+{k:'Risco',c:'b',due:'Responder em 24 h',t:'Responda às reclamações sobre a conta de água no X e no WhatsApp',why:'As menções cresceram 120% em 24 h, com saldo −35. Ninguém da concorrência respondeu ainda.',imp:'47 mensagens aguardando resposta',cta:'Responder agora',act:'agua',sec:'Ver menções',href:'#mencoes'},
+{k:'Tendência',c:'n',due:'Esta semana',t:'Teste um vídeo curto no TikTok para o público de 16 a 24 anos',why:'TikTok é a rede que mais cresce (+64% menções) e tem o maior engajamento (8,7%).',imp:'Engajamento 3× maior que no X',cta:'Criar vídeo',act:'tt',sec:'Ver audiência',href:'#audiencia'}];
+$('#prio').innerHTML=P.map((p,i)=>`<article class="pcard"><div class="ptop"><span class="st st-${p.c}">${p.k}</span><span class="due">${p.due}</span></div><h3>${esc(p.t)}</h3><p class="ev">${esc(p.why)}</p><p class="imp"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>${esc(p.imp)}</p><div class="pact"><button type="button" class="btn pri" data-iact="${p.act}">${p.cta}</button><a class="lnk" href="${p.href}">${p.sec} →</a></div></article>`).join('');
 const tot=COMP.reduce((a,c)=>a+c[1],0),mx=Math.max(...COMP.map(c=>c[1]));
 $('#hPeers').innerHTML=[...COMP].sort((a,b)=>b[1]-a[1]).map(c=>`<div class="row"><span>${c[5]?'<b>'+esc(c[0])+'</b>':esc(c[0])}</span><div class="bar"><span style="width:${c[1]/mx*100}%;background:${c[5]?'var(--acc)':'#c0c8d2'}"></span></div><span class="num">${Math.round(c[1]/tot*100)}% ${c[2]>=0?arw('up','g',c[2]+'%'):arw('down','b',-c[2]+'%')}</span></div>`).join('');
 $('#hNets').innerHTML=`<thead><tr><th>Rede</th><th class="num">Participação</th><th class="num">Saldo</th></tr></thead><tbody>${CH.filter(c=>AUD[c.k]&&c.k!=='em').map(c=>`<tr onclick="audK='${c.k}';location.hash='audiencia';renderAud()"><td><span class="chip"><span class="sw" style="background:${c.c}"></span>${c.n}</span></td><td class="num">${c.sh}%</td><td class="num">${AUD[c.k].sal>0?'+':''}${AUD[c.k].sal}</td></tr>`).join('')}</tbody>`;
@@ -1192,6 +1200,13 @@ document.addEventListener('change',e=>{if(e.target.closest('#cNets')){cSel=[...d
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.pv;if(k){const lim=CNETS.find(n=>n[0]===k)[2],c=document.querySelector(`[data-pvc="${k}"]`);c.textContent=e.target.value.length+' / '+lim+' caracteres';c.classList.toggle('over',e.target.value.length>lim)}});
 $('#cAdapt').onclick=()=>{renderPrev();toast('Textos adaptados para '+cSel.length+' redes.')};
 $('#cNew').onclick=()=>{$('#cComp').scrollIntoView({behavior:'smooth',block:'start'});$('#cName').focus({preventScroll:true})};
+const goCamp=(name,msg,nets,tag,obj)=>{$('#cName').value=name;$('#cObj').value=obj||'Mobilizar';$('#cMsg').value=msg;$('#cTag').value=tag;cSel=nets;renderPrev();location.hash='campanhas';setTimeout(()=>{$('#cComp').scrollIntoView({behavior:'smooth',block:'start'});toast('Campanha pré-preenchida a partir do insight. Revise e agende.')},80)};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-iact]');if(!t)return;const a=t.dataset.iact;
+if(a==='camp6x1')goCamp('Fim da 6x1 — histórias de quem vive a escala','Trabalhar 6 dias e folgar 1 tira tempo de família, de estudo e de descanso. Esta semana vamos levar ao Congresso as histórias de quem vive a escala 6x1. Conte a sua.',['ig','tt'],'#FimDaEscala6x1');
+else if(a==='tt')goCamp('Vídeo curto para o público jovem','Quantos domingos você trabalhou este ano? A escala 6x1 rouba o tempo de estudar, de descansar e de estar com quem a gente ama. Conta pra gente nos comentários.',['tt'],'#FimDaEscala6x1','Engajar');
+else if(a==='agua')goCamp('Resposta sobre a conta de água','Recebemos centenas de mensagens sobre o aumento da conta de água. Já pedimos explicações à Sabesp e protocolamos pedido de audiência pública. Mande a foto da sua conta para entrar no levantamento.',['x','wa'],'#ContaDeAguaAbusiva','Responder a uma crise');});
+const typeHi=()=>{const el=$('#hi'),txt='Olá, Camila!';if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=txt;return}el.innerHTML='<span aria-hidden="true"></span><i class="caret" aria-hidden="true"></i>';const sp=el.firstChild;let i=0;const tick=()=>{sp.textContent=txt.slice(0,++i);if(i<txt.length)setTimeout(tick,i===4?220:70);else setTimeout(()=>el.querySelector('.caret')&&el.querySelector('.caret').remove(),900)};setTimeout(tick,250)};
+let hiDone=false;
 const saveCamp=st=>{if(!cSel.length){toast('Escolha ao menos uma rede.');return}const d=$('#cWhen').value;const dd=d?d.slice(8,10)+'/'+d.slice(5,7):'—';CAMP.unshift([$('#cName').value||'Campanha sem nome',[...cSel],st,st==='Agendada'?dd+' – ':'—','—','—',null]);renderCampList();toast(st==='Agendada'?'Campanha agendada em '+cSel.length+' redes.':'Rascunho salvo.');$('#cList').scrollIntoView({behavior:'smooth',block:'center'})};
 $('#cGo').onclick=()=>saveCamp('Agendada');$('#cDraft').onclick=()=>saveCamp('Rascunho');
 renderCampList();renderPrev();renderAudX();renderOv();addEventListener('resize',()=>{if(location.hash==='#analises')renderAn()});
@@ -1254,7 +1269,7 @@ $('#cmpQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.dispatchEv
 renderCmp();
 
 const VIEWS=['painel','analises','insights','mencoes','pautas','raio-x','audiencia','campanhas','adversarios'];
-const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));if(v==='analises')requestAnimationFrame(renderAn);document.querySelectorAll('.rail a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(a11y(v))draw();$('main').scrollTop=0};
+const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));if(v==='analises')requestAnimationFrame(renderAn);if(v==='painel'&&!hiDone){hiDone=true;typeHi()}document.querySelectorAll('.rail a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(a11y(v))draw();$('main').scrollTop=0};
 const a11y=v=>{document.querySelectorAll('.rail a').forEach(a=>{if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','page')});return v==='painel'};
 addEventListener('hashchange',route);
 renderRules();refresh();renderRX();route();
