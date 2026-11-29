@@ -596,7 +596,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:700px){.opx-net{position:static;align-self:flex-end}}
 .opx-mapw .opx-h{align-items:center}.opx-mapw .opx-h>div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .opsearch{max-width:320px;flex:1 1 240px;background:#fff;border:1px solid #d5dbe1;margin:0}
-.opask{width:100%;max-width:none;margin-top:4px}
+.opask{width:100%;max-width:none;margin-top:4px;padding:8px 8px 8px 16px;gap:0}
 .opchips{justify-content:flex-start;width:100%;margin-top:2px}
 .opchips button[aria-checked=true]{border-color:var(--ink);color:var(--ink);background:#fff;font-weight:600}
 .opmf{display:flex;gap:8px;align-items:center;flex:1 1 360px;justify-content:flex-end}
@@ -755,8 +755,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="opx-top">
 <form class="ask opask" id="opAsk" autocomplete="off">
 <label for="opAskIn" class="sr">Tema ou hashtag para o mapa</label>
-<div class="askrow"><span class="spark sm" aria-hidden="true"></span><input id="opAskIn" type="text" placeholder="Sobre qual tema você quer ver as opiniões? Digite um tema ou #hashtag…"></div>
-<div class="askbar" style="justify-content:flex-end"><button type="submit" class="send" aria-label="Ver mapa do tema"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+<div class="askrow"><span class="spark sm" aria-hidden="true"></span><input id="opAskIn" type="text" placeholder="Sobre qual tema você quer ver as opiniões? Digite um tema ou #hashtag…"><button type="submit" class="send" aria-label="Ver mapa do tema"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+
 </form>
 <div class="chipsq opchips" id="opCloud" role="radiogroup" aria-label="Temas em alta"></div>
 </div>
