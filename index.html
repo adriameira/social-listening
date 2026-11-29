@@ -551,11 +551,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn.vy{border-color:#228403;color:#006908}.btn.vy:hover{background:#d7f7c2}
 .btn.vn{border-color:#df1b41;color:#b3093c}.btn.vn:hover{background:#ffe7f2}
 .donec{display:inline-flex;border:1px solid #d5dbe1;border-radius:6px;overflow:hidden;box-shadow:0 1px 1px rgb(0 0 0/.06)}
-.donec button{border:0;background:#fff;min-height:32px;padding:0 12px;font-size:13px;font-weight:600;color:var(--railink);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.donec button{border:0;background:#fff;min-height:32px;width:40px;justify-content:center;padding:0;font-size:13px;font-weight:600;color:var(--railink);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .donec button+button{border-left:1px solid #d5dbe1}
 .donec button:hover{background:var(--panel)}
-.donec button[data-v="1"][aria-pressed=true]{background:var(--acc);color:#fff}
-.donec button[data-v="0"][aria-pressed=true]{background:#ebeef1;color:var(--ink)}
+.donec button[data-v="1"][aria-pressed=true]{background:var(--good);color:#fff}.donec button[data-v="1"]:hover{color:var(--goodtx)}
+.donec button[data-v="0"][aria-pressed=true]{background:var(--hot);color:#fff}.donec button[data-v="0"]:hover{color:var(--badtx)}.donec button[aria-pressed=true]:hover{color:#fff}
 .pcard.is-done,.rec.is-done{background:var(--panel)}
 .pcard.is-done h3,.rec.is-done h3{text-decoration:line-through;text-decoration-color:#a3acb9;color:var(--mute)}
 .recact{justify-content:space-between;align-items:center}.recact .lnk{margin:0;font-size:13px}
@@ -1166,7 +1166,7 @@ const RECS=[
 {k:'Ajuste de tom',c:'y',t:'No Facebook, explique o “como”, não só o “porquê”',why:'No Facebook o saldo sobre a 6x1 é negativo (−12) e 38% das menções são dúvidas. A audiência é mais velha e teme demissões.',nets:['fb'],fmt:'Post em perguntas e respostas: quem muda, quando, o que acontece com o salário',when:'Sábado de manhã',conf:'Média',draft:'Fim da escala 6x1: o que muda para você? 1) Quem trabalha seis dias passa a ter dois de folga. 2) O salário não pode ser reduzido. 3) Pequenos comércios terão prazo de transição. Ficou alguma dúvida? Pergunte aqui.'},
 {k:'Evite',c:'n',t:'Não responda aos ataques coordenados no X',why:'Foram detectados 46 comentários com o mesmo texto em vários posts. Responder amplia o alcance deles; a audiência real não está engajando com esses perfis.',nets:['x'],fmt:'Sem resposta; fixe um post com a posição do mandato',when:'—',conf:'Alta',draft:''}];
 const DONE={};
-const doneCtl=id=>`<div class="donec" role="group" aria-label="Status da recomendação"><button type="button" data-done="${id}" data-v="1" aria-pressed="${DONE[id]===1}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Feito</button><button type="button" data-done="${id}" data-v="0" aria-pressed="${DONE[id]===0}">Não feito</button></div>`;
+const doneCtl=id=>`<div class="donec" role="group" aria-label="Status da recomendação"><button type="button" data-done="${id}" data-v="1" aria-pressed="${DONE[id]===1}" aria-label="Feito" title="Feito"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><button type="button" data-done="${id}" data-v="0" aria-pressed="${DONE[id]===0}" aria-label="Não feito" title="Não feito"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
 const doneCls=id=>DONE[id]===1?' is-done':DONE[id]===0?' is-not':'';
 const doneTag=id=>DONE[id]===1?'<span class="st st-g">✓ Feito</span>':DONE[id]===0?'<span class="st st-n">Não feito</span>':'';
 const updBadge=()=>{const b=document.querySelector('.rail a[href="#insights"] .new');if(b){const left=RECS.filter((r,i)=>DONE['r'+i]!==1).length;b.textContent=left;b.style.display=left?'':'none'}};
