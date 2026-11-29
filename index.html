@@ -594,6 +594,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .opgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}
 .opme{margin-bottom:12px}
 @media(max-width:700px){.opx-net{position:static;align-self:flex-end}}
+.opx-mapw .opx-h{align-items:center}.opx-mapw .opx-h>div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.opsearch{max-width:320px;flex:1 1 240px;background:#fff;border:1px solid #d5dbe1;margin:0}
 </style>
 </head>
 <body>
@@ -741,7 +743,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 </div>
 <div class="opx-find"><span class="eyebrow">Principal achado</span><span id="opFind"></span></div>
 <div class="opgrid">
-<div class="opx-mapw"><div class="opx-h"><h2>Mapa</h2><small class="note">cada ponto é um perfil · amplie para ver os atores</small></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
+<div class="opx-mapw"><div class="opx-h"><div><h2>Mapa</h2><small class="note">cada ponto é um perfil · amplie para ver os atores</small></div><form class="search opsearch" id="opSearch" autocomplete="off" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label for="opQ" class="sr">Buscar perfil no mapa</label><input id="opQ" type="search" list="opQL" placeholder="Buscar perfil no mapa, ex.: @profa.clara"><datalist id="opQL"></datalist></form></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
 <div><div class="opx-h"><h2>Grupos de opinião</h2><small class="note">clique para destacar</small></div><div class="opme" id="opMe"></div><div class="opgroups" id="opGroups"></div></div>
 </div>
 <div class="opx-sec"><div class="opx-h"><h2>Quem está ganhando em cada rede</h2><small class="note">divisão dos perfis entre os grupos · clique para filtrar</small></div><div class="scroll"><table id="opWin"></table></div></div>
@@ -1492,6 +1494,13 @@ $('#opMap').innerHTML=`<svg viewBox="${opZ.x} ${opZ.y} ${opZ.w} ${opZ.h}" role="
 <div class="zctl"><button type="button" data-zoom="in" aria-label="Ampliar">+</button><button type="button" data-zoom="out" aria-label="Reduzir" ${k<=1?'disabled':''}>−</button><button type="button" data-zoom="fit" aria-label="Ver mapa inteiro" ${k<=1?'disabled':''}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div class="zhint">${k<1.6?'Amplie o mapa (role ou clique em +) para ver os atores de cada grupo':k<3.2?'Ampliando: perfis em destaque · amplie mais para ver outros perfis':'Todos os atores visíveis · arraste para navegar'}</div>
 ${opActor!=null?(()=>{const a=opActors()[opActor];if(!a)return'';return`<div class="atip"><div class="h"><span class="pav" style="background:${GCOL[a.g]}">${a.h[1].toUpperCase()}</span><span><b>${a.h}</b><span class="note" style="display:block">${a.net} · ${a.fol} seguidores</span></span><button type="button" class="x" data-actor-close aria-label="Fechar">×</button></div><p>${esc(a.say)}</p><div class="ctl" style="justify-content:space-between"><span class="chip"><span class="sw" style="background:${GCOL[a.g]}"></span>Grupo ${D.g[a.g][0]} · ${esc(D.g[a.g][1])}</span><a class="lnk" href="#mencoes" style="margin:0;font-size:13px">Ver menções →</a></div></div>`})():''}`};
+const opFind=q=>{q=q.trim().toLowerCase().replace(/^@/,'');if(!q)return;const A=opActors();let idx=A.findIndex(a=>a.h.toLowerCase().replace(/^@/,'')===q);if(idx<0)idx=A.findIndex(a=>a.h.toLowerCase().includes(q));
+const PO=OPPOS[opK];let pt=null,lab=null;
+if(idx<0){if(/^(voc[eê]|esta conta|eu)$/.test(q))pt=PO.me,lab='Você';else{const m=q.match(/parl(?:amentar)?\.?\s*([abc])/);if(m)pt=PO.p['abc'.indexOf(m[1])],lab='Parlamentar '+m[1].toUpperCase()}}
+if(idx<0&&!pt){toast('Nenhum perfil encontrado para "'+q+'" neste tema.');return}
+let x,y;if(idx>=0){const a=A[idx];x=a.x;y=a.y;if(opNet!=='all'&&a.net!==chan(opNet).n){opNet='all'}opActor=idx;opSel=null}else{x=pt[0]/100*OPW;y=pt[1]/100*OPH;opActor=null}
+const nw=OPW/4,nh=nw*OPH/OPW;opZ={x:Math.max(0,Math.min(OPW-nw,x-nw/2)),y:Math.max(0,Math.min(OPH-nh,y-nh/2)),w:nw,h:nh};renderOp();
+toast(idx>=0?A[idx].h+' está no Grupo '+OP[opK].g[A[idx].g][0]+'.':lab+' em destaque no mapa.')};
 const opZoom=(f,cx,cy)=>{const nw=Math.min(OPW,Math.max(OPW/6,opZ.w/f)),nh=nw*OPH/OPW;cx=cx??opZ.x+opZ.w/2;cy=cy??opZ.y+opZ.h/2;const rx=(cx-opZ.x)/opZ.w,ry=(cy-opZ.y)/opZ.h;opZ={x:Math.max(0,Math.min(OPW-nw,cx-rx*nw)),y:Math.max(0,Math.min(OPH-nh,cy-ry*nh)),w:nw,h:nh};drawOpMap()};
 const opZoomGroup=i=>{const g=OP[opK].g[i],cx=g[3][0]/100*OPW,cy=g[3][1]/100*OPH,nw=OPW/2.8,nh=nw*OPH/OPW;opZ={x:Math.max(0,Math.min(OPW-nw,cx-nw/2)),y:Math.max(0,Math.min(OPH-nh,cy-nh/2)),w:nw,h:nh};opSel=i;renderOp()};
 document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){const v=z.dataset.zoom;if(v==='in')opZoom(1.6);else if(v==='out')opZoom(1/1.6);else{opZ={x:0,y:0,w:OPW,h:OPH};opActor=null;drawOpMap()}return}
@@ -1508,6 +1517,7 @@ document.addEventListener('keydown',e=>{const a=e.target.closest&&e.target.close
 const renderOp=()=>{const D=OP[opK],SH=opShares(),netN=opNet==='all'?'':chan(opNet).n;
 const tmx=Math.max(...OPTT.map(t=>t[2])),tmn=Math.min(...OPTT.map(t=>t[2]));
 $('#opCloud').innerHTML=OPTT.map(([k,n,v,g])=>{const f=15+Math.round(Math.sqrt((v-tmn)/(tmx-tmn))*17);return`<button type="button" role="radio" aria-checked="${k===opK}" data-op="${k}" style="font-size:${f}px" title="${fmt(v)} menções · +${g}% · ${fmt(OP[k].n)} perfis opinando">${esc(n)}<sup>+${g}%</sup></button>`}).join('');
+$('#opQL').innerHTML=[...new Set(opActors().map(a=>a.h))].concat(['Você','Parlamentar A','Parlamentar B','Parlamentar C']).map(h=>`<option value="${h}">`).join('');
 $('#opNetSel').innerHTML=[['all','Todas'],...OPNETS.map(k=>[k,chan(k).n])].map(([k,n])=>`<option value="${k}" ${k===opNet?'selected':''}>${n}</option>`).join('');
 const nv=opNet==='all'?D.n:Math.round(D.n*D.net[opNet][3]/OPNETS.reduce((a,k)=>a+D.net[k][3],0));
 if(opNet==='all')$('#opFind').innerHTML=D.find;else{const w=SH.indexOf(Math.max(...SH)),gw=SH[w]-D.g[w][2];$('#opFind').innerHTML=`<b>No ${netN}, o Grupo ${D.g[w][0]} (${esc(D.g[w][1])}) lidera com ${SH[w]}% dos perfis</b>, ${gw>=0?gw+' pontos acima':(-gw)+' pontos abaixo'} da média de todas as redes.`}
@@ -1530,9 +1540,10 @@ const renderVote=()=>{const D=OP[opK],st=D.s[opVoteI%D.s.length];
 $('#opVote').innerHTML=`<div class="vcard"><span class="note">${esc(D.t)} · afirmação ${opVoteI%D.s.length+1} de ${D.s.length}</span><p class="vq">${esc(st[0])}</p><div class="vbtns"><button type="button" class="btn vy" data-vote="ag">Concordo</button><button type="button" class="btn vn" data-vote="ds">Discordo</button><button type="button" class="btn" data-vote="ps">Passo / não sei</button></div><p class="note">Participantes também podem escrever uma nova afirmação; ela entra para votação depois de moderada.</p></div>`};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-follow]');if(f){const k=f.dataset.follow;if(opFollow.includes(k)){if(opFollow.length>1){opFollow=opFollow.filter(x=>x!==k);if(opK===k)opK=opFollow[0];toast('Você deixou de seguir '+OP[k].t+'.')}}else{opFollow.push(k);toast('Agora você segue '+OP[k].t+'.')}renderOp();return}
 const n=e.target.closest('[data-opnet]');if(n){opNet=n.dataset.opnet;opActor=null;renderOp();return}
-const t=e.target.closest('[data-op]');if(t){opK=t.dataset.op;opZ={x:0,y:0,w:OPW,h:OPH};opActor=null;if(!opFollow.includes(opK))opFollow.push(opK);opSel=null;opVoteI=0;renderOp();return}
+const t=e.target.closest('[data-op]');if(t){opK=t.dataset.op;opZ={x:0,y:0,w:OPW,h:OPH};opActor=null;$('#opQ').value='';if(!opFollow.includes(opK))opFollow.push(opK);opSel=null;opVoteI=0;renderOp();return}
 const g=e.target.closest('#v-opinioes [data-g]');if(g){const i=+g.dataset.g;opSel=opSel===i?null:i;renderOp();return}
 const v=e.target.closest('[data-vote]');if(v){toast(v.dataset.vote==='ag'?'Voto registrado: concordo.':v.dataset.vote==='ds'?'Voto registrado: discordo.':'Voto registrado: passo.');opVoteI++;renderVote()}});
+$('#opSearch').onsubmit=e=>{e.preventDefault();opFind($('#opQ').value)};$('#opQ').addEventListener('change',e=>{if(opActors().some(a=>a.h===e.target.value))opFind(e.target.value)});
 $('#opNetSel').onchange=e=>{opNet=e.target.value;opActor=null;renderOp()};
 $('#opShare').onclick=()=>toast('Link da consulta copiado: escuta.app/c/'+opK);
 renderOp();
