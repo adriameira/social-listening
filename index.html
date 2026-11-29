@@ -519,6 +519,28 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @keyframes dot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .ask.in{margin:0 14px 14px;border-radius:8px;background:#fff;box-shadow:none;border:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.typing span{animation:none}}
+.opgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:980px){.opgrid{grid-template-columns:1fr}}
+.opmap svg{width:100%;height:auto;display:block;background:#fbfcfd;border-radius:6px;border:1px solid var(--line)}
+.opmap .hull{cursor:pointer}
+.opgroups{display:flex;flex-direction:column;gap:10px}
+.opg{all:unset;box-sizing:border-box;display:block;border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;background:#fff}
+.opg:hover{border-color:#c0c8d2}.opg.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.opg:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.opg .h{display:flex;align-items:center;gap:8px}.opg .h b{flex:1;font-size:14px}.opg .sw{width:10px;height:10px;border-radius:3px}
+.opg p{margin:6px 0 0;font-size:13px;line-height:1.45}
+.opst{padding:12px 0;border-bottom:1px solid var(--line)}.opst:last-child{border-bottom:0}
+.opst>p{margin:0 0 8px;font-size:14px;font-weight:500}.opst>p .note{display:block;font-weight:400;font-size:12px;margin-top:2px}
+.opgv{display:flex;flex-direction:column;gap:5px}
+.opgv>div{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:12px}.opgv>div.dim{opacity:.35}
+.opgv .gl{display:flex;align-items:center;gap:4px;font-weight:600}.opgv .sw{width:8px;height:8px;border-radius:2px}
+.opvb{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#ebeef1;gap:1px}
+.opvb span{display:block;height:100%}.opvb .ag{background:#228403}.opvb .ds{background:#df1b41}.opvb .ps{background:#ebeef1}
+.vcard{max-width:560px;margin:4px auto;border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.vq{font-size:19px;font-weight:600;margin:0;line-height:1.35}
+.vbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn.vy{border-color:#228403;color:#006908}.btn.vy:hover{background:#d7f7c2}
+.btn.vn{border-color:#df1b41;color:#b3093c}.btn.vn:hover{background:#ffe7f2}
 </style>
 </head>
 <body>
@@ -526,7 +548,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <nav class="rail" aria-label="Seções">
 <div class="brand">Escuta</div>
 <a href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Overview</a><a href="#analises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Análises</a><a href="#insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Insights <span class="new">4</span></a><a href="#mencoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Menções</a><a href="#audiencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.8 2.8 2.7 3 5.5"/></svg>Audiência e perfis</a><a href="#campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7v16L3 13z"/><path d="M7 12v6h4"/></svg>Campanhas</a>
-<div class="grp">Produtos</div><a href="#pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Pautas</a><a href="#raio-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Raio-X</a><a href="#adversarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V10M11 17V4M16 17v-5M21 17V8"/></svg>Comparativo</a>
+<div class="grp">Produtos</div><a href="#opinioes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="8" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M9 9.5l2 5M15 9l-2 5.5M9.5 7.8h5"/></svg>Mapa de opiniões</a><a href="#pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Pautas</a><a href="#raio-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Raio-X</a><a href="#adversarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V10M11 17V4M16 17v-5M21 17V8"/></svg>Comparativo</a>
 <div class="who"><div class="me"><span class="av" aria-hidden="true">C</span><span><b>Camila</b><small>Mandato parlamentar · SP</small></span></div><label for="acct" class="sr">Conta</label><select id="acct"><option>Mandato parlamentar · SP</option><option disabled>Marca de varejo (em breve)</option><option disabled>Prefeitura (em breve)</option><option disabled>Criador de conteúdo (em breve)</option></select><span class="demo">Exemplo de uso · dados simulados</span></div>
 </nav>
 <main>
@@ -655,6 +677,23 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 
 
+
+<section class="view" id="v-opinioes">
+<div class="ph"><div><h1>Mapa de opiniões</h1><p class="sub">Grupos de opinião sobre cada tema, onde eles concordam e onde se dividem. Inspirado no Pol.is e no vTaiwan.</p></div><div class="ctl"><button class="btn" type="button" id="opShare">Copiar link da consulta</button><button class="btn pri" type="button" id="opNew">+ Nova consulta pública</button></div></div>
+<div class="cmpbar"><div class="mtabs2" id="opTabs" role="tablist"></div><span class="note" id="opMeta"></span></div>
+<div class="callout"><span class="eyebrow">Principal achado</span><span id="opFind"></span></div>
+<div class="opgrid">
+<div class="card"><header><h2>Mapa de opiniões</h2><small>cada ponto é uma pessoa · próximos votaram parecido</small></header><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
+<div class="card"><header><h2>Grupos de opinião</h2><small>clique para destacar no mapa</small></header><div class="opgroups" id="opGroups"></div></div>
+</div>
+<div class="grid2 even">
+<div class="card"><header><h2>Consenso</h2><small>afirmações com apoio em todos os grupos · <span style="color:#006908">■ concordo</span> <span style="color:#b3093c">■ discordo</span> <span>■ passo</span></small></header><div id="opCons"></div></div>
+<div class="card"><header><h2>Divergência</h2><small>afirmações que dividem os grupos</small></header><div id="opDiv"></div></div>
+</div>
+<div class="card"><header><h2>Todas as afirmações</h2><small id="opAllN"></small></header><div class="scroll"><table id="opAll"></table></div></div>
+<div class="card"><header><h2>Prévia da consulta pública</h2><small>como a pessoa vota pelo link · os votos entram no mapa</small></header>
+<div class="vote" id="opVote"></div></div>
+</section>
 
 <section class="view" id="v-pautas">
 <div class="ph"><div><h1>Pautas</h1><p class="sub">Pauta selecionada: <b>Fim da escala 6x1</b> · 6.840 menções · 3 grupos de opinião · em alta há 5 dias</p></div><div class="ctl"><label for="pSel" class="sr">Pauta</label><select id="pSel"><option>Fim da escala 6x1</option><option disabled>Conta de água / Sabesp</option><option disabled>Tarifa zero</option></select><button class="btn pri" type="button" data-reply="p2">Responder à base</button></div></div>
@@ -1315,6 +1354,7 @@ renderCmp();
 const SUG=['O que preciso monitorar hoje?','Qual pauta devo priorizar esta semana?','Onde estou perdendo espaço para a concorrência?','Como está meu sentimento?','Quem é minha audiência no TikTok?'];
 const go=h=>`<a class="lnk" href="#${h[0]}" data-close-ai>${h[1]} →</a>`;
 const AIR=[
+[/consenso|dissenso|diverg|opini|pol\.?is|concord|grupos/i,()=>`<p>No tema <b>6x1</b>, 4.812 pessoas votaram e se dividem em <b>3 grupos de opinião</b>: trabalhadores pela folga (52%), pequenos empregadores (21%) e céticos da medida (27%).</p><ul><li><b>Consenso:</b> “Pequenos negócios precisam de um prazo de transição” tem apoio de 71% a 97% em todos os grupos.</li><li><b>Divergência:</b> “A mudança vai aumentar o desemprego” divide os grupos: 8% no grupo A e 89% no grupo C.</li></ul><p>Uma proposta com transição e incentivo fiscal conversa com os três grupos.</p><div class="acts">${go(['opinioes','Abrir mapa de opiniões'])}</div>`],
 [/monitorar|acompanhar|aten[cç][aã]o|vigiar/i,()=>`<p>Hoje, fique de olho em três coisas:</p><ul><li><b>Conta de água / Sabesp</b>: +340% em 24 h e 78% negativo. É o principal risco: pode virar crise se não houver resposta até amanhã.</li><li><b>#FimDaEscala6x1</b>: +180% e muito positivo. A janela para publicar é hoje, até as 19h.</li><li><b>Possível ação coordenada</b>: 46 comentários com texto idêntico no X. Vale conferir antes de responder.</li></ul><div class="acts"><button type="button" class="btn pri sm" data-iact="agua" data-close-ai>Responder sobre a água</button>${go(['mencoes','Abrir menções'])}</div>`],
 [/prioriz|foco|focar|semana|estrat[eé]g/i,()=>`<p>Priorize a <b>6x1</b> como pauta de ataque e a <b>conta de água</b> como pauta de defesa.</p><ul><li><b>6x1</b>: une a audiência em todas as redes (38% das menções, saldo +62) e você domina 57% da conversa. É onde crescer com menos esforço.</li><li><b>Conta de água</b>: ainda é sua (41% da conversa), mas com saldo negativo. Uma resposta concreta evita que a oposição ocupe o tema.</li><li><b>Deixe para depois</b> segurança pública: o Parlamentar B domina com 78% e você não tem histórico no tema.</li></ul><div class="acts"><button type="button" class="btn pri sm" data-iact="camp6x1" data-close-ai>Criar campanha da 6x1</button>${go(['insights','Ver insights'])}</div>`],
 [/perd|espa[cç]o|fraco|fraqueza|atr[aá]s/i,()=>`<p>Você perde espaço em dois lugares:</p><ul><li><b>Tarifa zero</b>: o Parlamentar A tem 52% da conversa e você só 7%. O público é o mesmo que o seu, então apoiar a pauta pode render sem disputa.</li><li><b>TikTok</b>: é a rede que mais cresce, mas lá sua participação é menor que no Instagram. O Parlamentar A publica vídeo curto com frequência.</li></ul><p>No geral você cresce mais rápido que todos (+32%), mas o Parlamentar B ainda lidera em volume com segurança pública.</p><div class="acts">${go(['adversarios','Abrir comparativo'])}<button type="button" class="btn pri sm" data-iact="tt" data-close-ai>Criar vídeo para o TikTok</button></div>`],
@@ -1339,7 +1379,70 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-ask]');if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#aip').hidden)closeAI();if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openAI()}});
 aiIntro();
 
-const VIEWS=['painel','analises','insights','mencoes','pautas','raio-x','audiencia','campanhas','adversarios'];
+/* ===== Mapa de opiniões (Pol.is) ===== */
+const GCOL=['#0570de','#e5850b','#09825d','#8d5bd6'];
+const OP={
+'6x1':{t:'Fim da escala 6x1',n:4812,v:61240,find:'<b>Os três grupos concordam que trabalhadores precisam de mais tempo de descanso (82% de apoio geral).</b> A divisão está em como fazer a transição: os pequenos empregadores querem prazo e apoio do governo.',
+g:[['A','Trabalhadores pela folga',52,[30,38],'Querem o fim imediato da escala; falam de família e saúde.'],['B','Pequenos empregadores',21,[72,30],'Apoiam a ideia, mas temem custos e pedem transição.'],['C','Céticos da medida',27,[55,74],'Acham que a mudança gera desemprego e informalidade.']],
+s:[['Quem trabalha 6x1 não tem tempo suficiente para a família.',[94,78,61],[3,12,25],'Comentário · Instagram'],
+['A redução da jornada deve vir sem redução de salário.',[96,48,22],[2,40,70],'Comentário · X'],
+['Pequenos negócios precisam de um prazo de transição.',[71,97,88],[14,1,5],'Consulta pública'],
+['O governo deveria dar incentivo fiscal a quem adotar a escala 5x2.',[78,91,64],[9,4,22],'Consulta pública'],
+['A mudança vai aumentar o desemprego.',[8,52,89],[85,30,6],'Comentário · X'],
+['Descanso melhora a produtividade.',[92,74,58],[2,13,28],'Comentário · TikTok'],
+['A decisão deveria ser negociada por categoria, não por lei.',[18,69,81],[74,18,10],'Consulta pública'],
+['Trabalho aos domingos deveria pagar o dobro.',[88,35,40],[6,52,44],'Comentário · WhatsApp']]},
+agua:{t:'Conta de água',n:2130,v:22870,find:'<b>Há consenso de que o reajuste precisa ser explicado (91% de apoio).</b> A divergência é sobre a privatização: um grupo culpa a venda da Sabesp, outro culpa a gestão anterior.',
+g:[['A','Contra a privatização',46,[28,40],'Associam o aumento à venda da Sabesp.'],['B','Cobram transparência',34,[62,62],'Não tomam lado; querem entender a conta.'],['C','Defensores da gestão',20,[80,26],'Atribuem o aumento à gestão anterior.']],
+s:[['A Sabesp deveria publicar como calculou o reajuste.',[95,97,79],[2,1,12],'Consulta pública'],
+['A conta subiu por causa da privatização.',[93,41,9],[3,30,86],'Comentário · TikTok'],
+['Famílias de baixa renda deveriam ter tarifa social automática.',[90,88,62],[4,5,24],'Consulta pública'],
+['O aumento é herança da gestão anterior.',[6,28,91],[89,35,4],'Comentário · X'],
+['Deveria haver uma audiência pública sobre o reajuste.',[89,84,55],[4,6,30],'Comentário · Instagram']]},
+tarifa:{t:'Tarifa zero',n:1460,v:14320,find:'<b>Quase todos concordam que o ônibus está caro demais (86%).</b> A divisão é sobre quem paga a conta: impostos gerais ou cobrança de quem usa carro.',
+g:[['A','Pela tarifa zero',58,[32,34],'Veem o transporte como direito, como saúde e educação.'],['B','Preocupados com o custo',42,[70,66],'Concordam que é caro, mas duvidam do financiamento.']],
+s:[['A passagem de ônibus está cara demais.',[97,72],[1,15],'Comentário · Instagram'],
+['Transporte público deveria ser gratuito como a saúde.',[95,21],[2,66],'Comentário · TikTok'],
+['A tarifa zero deve ser bancada por quem usa carro (pedágio urbano).',[64,12],[18,79],'Consulta pública'],
+['Cidades que adotaram tarifa zero devem servir de modelo.',[91,58],[3,22],'Consulta pública'],
+['Primeiro é preciso melhorar a frota, depois zerar a tarifa.',[38,88],[49,6],'Comentário · X']]}};
+let opK='6x1',opSel=null,opVoteI=0;
+const OPKEYS=Object.keys(OP);
+const opRnd=seed=>{let x=seed;return()=>{x=(x*9301+49297)%233280;return x/233280}};
+const opGauss=r=>{let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const avgAg=st=>{const D=OP[opK];return Math.round(st[1].reduce((a,v,i)=>a+v*D.g[i][2],0)/100)};
+const voteBar=(ag,dis)=>`<div class="opvb"><span class="ag" style="width:${ag}%"></span><span class="ds" style="width:${dis}%"></span><span class="ps" style="width:${Math.max(0,100-ag-dis)}%"></span></div>`;
+const stRow=st=>{const D=OP[opK];return`<div class="opst"><p>${esc(st[0])}<span class="note">${st[3]}</span></p><div class="opgv">${D.g.map((g,i)=>`<div class="${opSel!=null&&opSel!==i?'dim':''}"><span class="gl"><span class="sw" style="background:${GCOL[i]}"></span>${g[0]}</span>${voteBar(st[1][i],st[2][i])}<span class="num">${st[1][i]}%</span></div>`).join('')}</div></div>`};
+const renderOp=()=>{const D=OP[opK];
+$('#opTabs').innerHTML=OPKEYS.map(k=>`<button type="button" role="tab" aria-selected="${k===opK}" data-op="${k}">${OP[k].t}</button>`).join('');
+$('#opMeta').textContent=`${fmt(D.n)} participantes · ${fmt(D.v)} votos · ${D.s.length} afirmações`;
+$('#opFind').innerHTML=D.find;
+// map
+const W=560,H=360,r=opRnd(opK.length*97+D.n);let dots='',hulls='';
+D.g.forEach((g,i)=>{const cx=g[3][0]/100*W,cy=g[3][1]/100*H,cnt=Math.round(g[2]*2.6),sx=W*.075,sy=H*.085;
+hulls+=`<ellipse cx="${cx}" cy="${cy}" rx="${sx*2.4}" ry="${sy*2.3}" fill="${GCOL[i]}" fill-opacity="${opSel==null||opSel===i?.07:.02}" stroke="${GCOL[i]}" stroke-opacity="${opSel==null||opSel===i?.5:.15}" stroke-dasharray="4 4" data-g="${i}" class="hull"/>`;
+for(let k=0;k<cnt;k++){const x=cx+opGauss(r)*sx,y=cy+opGauss(r)*sy;dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${GCOL[i]}" fill-opacity="${opSel==null||opSel===i?.75:.15}"/>`}
+hulls+=`<g class="glabel" data-g="${i}" style="cursor:pointer"><rect x="${cx-52}" y="${cy-sy*2.3-26}" width="104" height="22" rx="11" fill="#fff" stroke="${GCOL[i]}"/><text x="${cx}" y="${cy-sy*2.3-11}" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1b25">Grupo ${g[0]} · ${g[2]}%</text></g>`});
+$('#opMap').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de opiniões com ${D.g.length} grupos">${hulls}${dots}</svg>`;
+$('#opLeg').innerHTML=D.g.map((g,i)=>`<span class="chip"><span class="sw" style="background:${GCOL[i]}"></span>Grupo ${g[0]}: ${esc(g[1])}</span>`).join('');
+$('#opGroups').innerHTML=D.g.map((g,i)=>{const top=[...D.s].sort((a,b)=>(b[1][i]-avgAg(b))-(a[1][i]-avgAg(a)))[0];return`<button type="button" class="opg${opSel===i?' on':''}" data-g="${i}" aria-pressed="${opSel===i}"><div class="h"><span class="sw" style="background:${GCOL[i]}"></span><b>Grupo ${g[0]} · ${esc(g[1])}</b><span class="num">${g[2]}%</span></div><p>${esc(g[4])}</p><p class="note">O que mais os distingue: “${esc(top[0])}” (${top[1][i]}% concordam)</p></button>`}).join('');
+const cons=D.s.filter(st=>Math.min(...st[1])>=55).sort((a,b)=>Math.min(...b[1])-Math.min(...a[1]));
+const div=D.s.filter(st=>Math.max(...st[1])-Math.min(...st[1])>=45).sort((a,b)=>(Math.max(...b[1])-Math.min(...b[1]))-(Math.max(...a[1])-Math.min(...a[1])));
+$('#opCons').innerHTML=cons.length?cons.map(stRow).join(''):'<p class="note">Nenhuma afirmação com apoio em todos os grupos ainda.</p>';
+$('#opDiv').innerHTML=div.map(stRow).join('');
+$('#opAllN').textContent='concordo · discordo · passo, por grupo · '+D.s.length+' afirmações';
+$('#opAll').innerHTML=`<thead><tr><th>Afirmação</th><th>Origem</th><th class="num">Apoio geral</th>${D.g.map((g,i)=>`<th class="num"><span class="sw" style="background:${GCOL[i]};display:inline-block;margin-right:4px"></span>Grupo ${g[0]}</th>`).join('')}<th>Tipo</th></tr></thead><tbody>${D.s.map(st=>{const c=Math.min(...st[1])>=55,d=Math.max(...st[1])-Math.min(...st[1])>=45;return`<tr><td>${esc(st[0])}</td><td class="note" style="white-space:nowrap">${st[3]}</td><td class="num">${avgAg(st)}%</td>${st[1].map(v=>`<td class="num">${v}%</td>`).join('')}<td>${c?'<span class="st st-g">Consenso</span>':d?'<span class="st st-b">Divergência</span>':'<span class="st st-n">Misto</span>'}</td></tr>`}).join('')}</tbody>`;
+renderVote()};
+const renderVote=()=>{const D=OP[opK],st=D.s[opVoteI%D.s.length];
+$('#opVote').innerHTML=`<div class="vcard"><span class="note">${esc(D.t)} · afirmação ${opVoteI%D.s.length+1} de ${D.s.length}</span><p class="vq">${esc(st[0])}</p><div class="vbtns"><button type="button" class="btn vy" data-vote="ag">Concordo</button><button type="button" class="btn vn" data-vote="ds">Discordo</button><button type="button" class="btn" data-vote="ps">Passo / não sei</button></div><p class="note">Participantes também podem escrever uma nova afirmação; ela entra para votação depois de moderada.</p></div>`};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-op]');if(t){opK=t.dataset.op;opSel=null;opVoteI=0;renderOp();return}
+const g=e.target.closest('#v-opinioes [data-g]');if(g){const i=+g.dataset.g;opSel=opSel===i?null:i;renderOp();return}
+const v=e.target.closest('[data-vote]');if(v){toast(v.dataset.vote==='ag'?'Voto registrado: concordo.':v.dataset.vote==='ds'?'Voto registrado: discordo.':'Voto registrado: passo.');opVoteI++;renderVote()}});
+$('#opNew').onclick=()=>toast('Nova consulta: escreva o tema e as primeiras afirmações; o link fica pronto para divulgar.');
+$('#opShare').onclick=()=>toast('Link da consulta copiado: escuta.app/c/'+opK);
+renderOp();
+
+const VIEWS=['painel','analises','insights','mencoes','opinioes','pautas','raio-x','audiencia','campanhas','adversarios'];
 const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));if(v==='analises')requestAnimationFrame(renderAn);document.querySelectorAll('.rail a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(a11y(v))draw();$('main').scrollTop=0};
 const a11y=v=>{document.querySelectorAll('.rail a').forEach(a=>{if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','page')});return v==='painel'};
 addEventListener('hashchange',route);
