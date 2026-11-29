@@ -559,6 +559,34 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pcard.is-done,.rec.is-done{background:var(--panel)}
 .pcard.is-done h3,.rec.is-done h3{text-decoration:line-through;text-decoration-color:#a3acb9;color:var(--mute)}
 .recact{justify-content:space-between;align-items:center}.recact .lnk{margin:0;font-size:13px}
+.opmap{position:relative}
+.opmap svg{touch-action:none;cursor:grab}.opmap svg:active{cursor:grabbing}
+.zctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;border:1px solid #d5dbe1;border-radius:6px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.zctl button{width:32px;height:32px;border:0;background:#fff;font-size:18px;font-weight:600;display:grid;place-items:center;color:var(--ink)}
+.zctl button+button{border-top:1px solid #d5dbe1}.zctl button:hover:not(:disabled){background:var(--panel)}.zctl button:disabled{color:#c0c8d2;cursor:default}
+.zhint{position:absolute;left:10px;bottom:10px;font-size:12px;color:var(--railink);background:rgb(255 255 255/.92);border:1px solid var(--line);border-radius:6px;padding:4px 8px;pointer-events:none}
+.atip{position:absolute;left:10px;top:10px;width:min(300px,calc(100% - 60px));background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 25px rgb(50 50 93/.15);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.atip .h{display:flex;gap:8px;align-items:flex-start}.atip .h>span:nth-child(2){flex:1}.atip p{margin:0}
+.atip .x{border:0;background:none;font-size:18px;line-height:1;color:var(--mute);padding:0 2px}
+.actor:focus-visible circle{stroke:#1a1b25;stroke-width:2px}
+.opx{gap:18px}
+.opx-top{display:flex;gap:20px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.opx-cloud{flex:1 1 420px;display:flex;flex-direction:column;gap:6px}
+.opx-l{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;color:var(--mute)}
+.tcloud{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.tcloud button{border:0;background:none;padding:2px 0;font-weight:600;color:#8792a2;letter-spacing:-.01em;line-height:1.15;cursor:pointer;border-bottom:2px solid transparent}
+.tcloud button:hover{color:var(--ink)}
+.tcloud button[aria-checked=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tcloud sup{font-size:11px;font-weight:600;color:var(--goodtx);margin-left:3px;vertical-align:super}
+.opx-f{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.pillsel{cursor:pointer}.pillsel select{border:0;background:transparent;font-weight:600;color:var(--acc);font-size:13px;min-height:26px;padding:0 2px;cursor:pointer}
+.opx-find{background:var(--panel);border-radius:8px;padding:10px 14px;font-size:14px}
+.opx-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}.opx-h h2{font-size:16px}
+.opx-sec{border-top:1px solid var(--line);padding-top:16px}
+.opx-h3{font-size:14px;font-weight:600;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+.opcd{gap:24px}
+.opx-all summary{cursor:pointer;list-style-position:outside}
+.opgrid{gap:24px;align-items:start}.opgrid>div:first-child{position:sticky;top:64px}
 </style>
 </head>
 <body>
@@ -697,21 +725,22 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 
 
 <section class="view" id="v-opinioes">
-<div class="ph"><div><h1>Mapa de opiniões</h1><p class="sub">Opiniões extraídas das redes sociais e agrupadas por afinidade: onde há consenso, onde há divisão e quem lidera em cada rede. Inspirado no Pol.is e no vTaiwan.</p></div><div class="ctl"><button class="btn pri" type="button" id="opNew">+ Escolher temas</button></div></div>
-<div class="card" id="opPick" hidden><header><h2>Temas em alta</h2><small>escolha os temas que quer acompanhar no mapa</small></header><div class="rows" id="opTT"></div></div>
-<div class="cmpbar"><span class="note" style="font-weight:600;color:var(--ink)">Seus temas</span><div class="mtabs2" id="opTabs" role="tablist"></div></div>
-<div class="cmpbar"><span class="note" style="font-weight:600;color:var(--ink)">Rede</span><div class="mtabs2" id="opNets" role="tablist"></div><span class="note" id="opMeta"></span></div>
-<div class="callout"><span class="eyebrow">Principal achado</span><span id="opFind"></span></div>
+<div class="ph"><div><h1>Mapa de opiniões</h1><p class="sub">Opiniões extraídas das redes sociais e agrupadas por afinidade. Escolha um tema em alta para ver os grupos, o consenso e quem lidera em cada rede.</p></div></div>
+<div class="card opx">
+<div class="opx-top">
+<div class="opx-cloud"><span class="opx-l">Temas em alta</span><div class="tcloud" id="opCloud" role="radiogroup" aria-label="Escolha o tema do mapa"></div></div>
+<div class="opx-f"><label class="pill pillsel">Rede <select id="opNetSel" aria-label="Rede"></select></label><span class="note" id="opMeta"></span></div>
+</div>
+<div class="opx-find"><span class="eyebrow">Principal achado</span><span id="opFind"></span></div>
 <div class="opgrid">
-<div class="card"><header><h2>Mapa de opiniões</h2><small>cada ponto é um perfil · próximos pensam parecido</small></header><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
-<div class="card"><header><h2>Grupos de opinião</h2><small>clique para destacar no mapa</small></header><div class="opme" id="opMe"></div><div class="opgroups" id="opGroups"></div></div>
+<div><div class="opx-h"><h2>Mapa</h2><small class="note">cada ponto é um perfil · amplie para ver os atores</small></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
+<div><div class="opx-h"><h2>Grupos de opinião</h2><small class="note">clique para destacar</small></div><div class="opme" id="opMe"></div><div class="opgroups" id="opGroups"></div></div>
 </div>
-<div class="card"><header><h2>Quem está ganhando em cada rede</h2><small>divisão dos perfis entre os grupos de opinião · clique para filtrar</small></header><div class="scroll"><table id="opWin"></table></div></div>
-<div class="grid2 even">
-<div class="card"><header><h2>Consenso</h2><small>afirmações com apoio em todos os grupos · <span style="color:#006908">■ concordo</span> <span style="color:#b3093c">■ discordo</span> <span>■ passo</span></small></header><div id="opCons"></div></div>
-<div class="card"><header><h2>Divergência</h2><small>afirmações que dividem os grupos</small></header><div id="opDiv"></div></div>
+<div class="opx-sec"><div class="opx-h"><h2>Quem está ganhando em cada rede</h2><small class="note">divisão dos perfis entre os grupos · clique para filtrar</small></div><div class="scroll"><table id="opWin"></table></div></div>
+<div class="opx-sec"><div class="opx-h"><h2>Consenso e divergência</h2><small class="note"><span style="color:#006908">■ concordo</span> <span style="color:#b3093c">■ discordo</span> ■ passo</small></div>
+<div class="grid2 even opcd"><div><h3 class="opx-h3">Consenso <span class="note">apoio em todos os grupos</span></h3><div id="opCons"></div></div><div><h3 class="opx-h3">Divergência <span class="note">afirmações que dividem os grupos</span></h3><div id="opDiv"></div></div></div></div>
+<details class="opx-sec opx-all"><summary><h2 style="display:inline">Todas as afirmações</h2> <small class="note" id="opAllN"></small></summary><div class="scroll" style="margin-top:10px"><table id="opAll"></table></div></details>
 </div>
-<div class="card"><header><h2>Todas as afirmações</h2><small id="opAllN"></small></header><div class="scroll"><table id="opAll"></table></div></div>
 <div class="card"><header><h2>Validar com consulta pública <span class="st st-n" style="font-size:11px;vertical-align:middle">opcional</span></h2><small>leve as afirmações das redes para votação direta · <button type="button" class="lnk" id="opShare" style="border:0;background:none;padding:0;cursor:pointer;font:inherit">copiar link</button></small></header>
 <div class="vote" id="opVote"></div></div>
 </section>
@@ -1434,24 +1463,51 @@ const avgAg=st=>{const D=OP[opK];return Math.round(st[1].reduce((a,v,i)=>a+v*D.g
 const voteBar=(ag,dis)=>`<div class="opvb"><span class="ag" style="width:${ag}%"></span><span class="ds" style="width:${dis}%"></span><span class="ps" style="width:${Math.max(0,100-ag-dis)}%"></span></div>`;
 const stRow=st=>{const D=OP[opK];return`<div class="opst"><p>${esc(st[0])}<span class="note">${st[3]}</span></p><div class="opgv">${D.g.map((g,i)=>`<div class="${opSel!=null&&opSel!==i?'dim':''}"><span class="gl"><span class="sw" style="background:${GCOL[i]}"></span>${g[0]}</span>${voteBar(st[1][i],st[2][i])}<span class="num">${st[1][i]}%</span></div>`).join('')}</div></div>`};
 const opShares=()=>{const D=OP[opK];return opNet==='all'?D.g.map(g=>g[2]):D.net[opNet].slice(0,D.g.length)};
+/* zoom do mapa de opiniões */
+const OPW=560,OPH=360;let opZ={x:0,y:0,w:OPW,h:OPH},opActor=null;
+const OPPOOL=['@trabalhadora.zl','@motoboy.sp','@enfermeira.ana','@estudante.lucas','@vendedora.bia','@pedreiro.jo','@prof.marcos','@caixa.mercado','@dona.lurdes','@uber.renato','@cozinheira.rosa','@seguranca.ed','@mae.solo.sp','@jovem.aprendiz','@feirante.toni'];
+const opActors=()=>{const D=OP[opK],r=opRnd(opK.length*31+7),out=[];D.g.forEach((g,i)=>{const cx=g[3][0]/100*OPW,cy=g[3][1]/100*OPH,big=(OPPROF[opK][i]||[]);
+big.forEach((pf,j)=>{const a=j*2.1+i;out.push({h:pf[0],net:pf[1],fol:pf[2],say:pf[3],g:i,x:cx+Math.cos(a)*OPW*.06*(0.5+j*.35),y:cy+Math.sin(a)*OPH*.07*(0.5+j*.35),big:1})});
+for(let j=0;j<4;j++){const h=OPPOOL[(i*4+j+opK.length)%OPPOOL.length];out.push({h,net:['Instagram','TikTok','X / Threads','WhatsApp'][(i+j)%4],fol:(0.4+r()*9).toFixed(1).replace('.',',')+' mil',say:'Perfil pessoal que comenta o tema com frequência.',g:i,x:cx+opGauss(r)*OPW*.06,y:cy+opGauss(r)*OPH*.07,big:0})}});return out};
+const drawOpMap=()=>{const D=OP[opK],SH=opShares(),W=OPW,H=OPH,k=W/opZ.w,r=opRnd(opK.length*97+D.n);let dots='',hulls='',act='';
+const dr=3.2/Math.sqrt(k),fs=v=>(v/k).toFixed(2);
+D.g.forEach((g,i)=>{const cx=g[3][0]/100*W,cy=g[3][1]/100*H,cnt=Math.round(SH[i]*2.6),sx=W*.075,sy=H*.085,on=opSel==null||opSel===i;
+hulls+=`<ellipse cx="${cx}" cy="${cy}" rx="${sx*2.4}" ry="${sy*2.3}" fill="${GCOL[i]}" fill-opacity="${on?.07:.02}" stroke="${GCOL[i]}" stroke-opacity="${on?.5:.15}" stroke-width="${1/k}" stroke-dasharray="${4/k} ${4/k}" data-g="${i}" class="hull"/>`;
+for(let j=0;j<cnt;j++){const x=cx+opGauss(r)*sx,y=cy+opGauss(r)*sy;dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dr}" fill="${GCOL[i]}" fill-opacity="${on?(k>1.6?.35:.75):.15}"/>`}
+if(k<2.4)hulls+=`<g class="glabel" data-zg="${i}" style="cursor:pointer"><rect x="${cx-52/k}" y="${cy-sy*2.3-26/k}" width="${104/k}" height="${22/k}" rx="${11/k}" fill="#fff" stroke="${GCOL[i]}" stroke-width="${1/k}"/><text x="${cx}" y="${cy-sy*2.3-11/k}" text-anchor="middle" font-weight="600" style="font-size:${fs(12)}px;fill:#1a1b25;stroke:none">Grupo ${g[0]} · ${SH[i]}%</text></g>`});
+if(k>=1.6){opActors().forEach((a,idx)=>{if(!a.big&&k<3.2)return;if(opNet!=='all'&&a.net!==chan(opNet).n)return;const R=(a.big?8:5.5)/k,sel=opActor===idx;
+act+=`<g class="actor" data-actor="${idx}" tabindex="0" role="button" aria-label="${a.h}, ${a.net}, grupo ${D.g[a.g][0]}" style="cursor:pointer"><circle cx="${a.x}" cy="${a.y}" r="${R}" fill="${GCOL[a.g]}" stroke="${sel?'#1a1b25':'#fff'}" stroke-width="${(sel?2.5:1.5)/k}"/>${a.big?`<text x="${a.x}" y="${a.y+3.5/k}" text-anchor="middle" font-weight="700" style="font-size:${fs(9)}px;fill:#fff;stroke:none">${a.h[1].toUpperCase()}</text>`:''}<text x="${a.x+R+3/k}" y="${a.y+3.5/k}" font-weight="${a.big?600:500}" style="font-size:${fs(a.big?11.5:10)}px;fill:#1a1b25;stroke:#fff;stroke-width:${3/k}px;paint-order:stroke">${a.h}</text></g>`})}
+const PO=OPPOS[opK],mk=(x,y,lab,col,me)=>{const X=x/100*W,Y=y/100*H,s1=1/k;return me?`<g><circle cx="${X}" cy="${Y}" r="${11*s1}" fill="#1a1b25" stroke="#fff" stroke-width="${3*s1}"/><text x="${X}" y="${Y+4*s1}" text-anchor="middle" fill="#fff" style="font-size:${fs(11)}px;stroke:none">★</text><rect x="${X+14*s1}" y="${Y-12*s1}" width="${(lab.length*8+22)*s1}" height="${24*s1}" rx="${12*s1}" fill="#1a1b25"/><text x="${X+25*s1}" y="${Y+4*s1}" font-weight="700" style="font-size:${fs(12)}px;fill:#fff;stroke:none">${lab}</text></g>`:`<g opacity=".9"><rect x="${X-5*s1}" y="${Y-5*s1}" width="${10*s1}" height="${10*s1}" transform="rotate(45 ${X} ${Y})" fill="#fff" stroke="${col}" stroke-width="${2*s1}"/><text x="${X+9*s1}" y="${Y+4*s1}" style="font-size:${fs(11)}px;fill:#414552;stroke:#fff;stroke-width:${3*s1}px;paint-order:stroke">${lab}</text></g>`};
+const marks=PO.p.map((q,i)=>mk(q[0],q[1],['Parl. A','Parl. B','Parl. C'][i],'#414552')).join('')+mk(PO.me[0],PO.me[1],'Você','#1a1b25',1);
+const zl=Math.round(k*100);
+$('#opMap').innerHTML=`<svg viewBox="${opZ.x} ${opZ.y} ${opZ.w} ${opZ.h}" role="img" aria-label="Mapa de opiniões com ${D.g.length} grupos; zoom ${zl}%">${hulls}${dots}${act}${marks}</svg>
+<div class="zctl"><button type="button" data-zoom="in" aria-label="Ampliar">+</button><button type="button" data-zoom="out" aria-label="Reduzir" ${k<=1?'disabled':''}>−</button><button type="button" data-zoom="fit" aria-label="Ver mapa inteiro" ${k<=1?'disabled':''}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div class="zhint">${k<1.6?'Amplie o mapa (role ou clique em +) para ver os atores de cada grupo':k<3.2?'Ampliando: perfis em destaque · amplie mais para ver outros perfis':'Todos os atores visíveis · arraste para navegar'}</div>
+${opActor!=null?(()=>{const a=opActors()[opActor];if(!a)return'';return`<div class="atip"><div class="h"><span class="pav" style="background:${GCOL[a.g]}">${a.h[1].toUpperCase()}</span><span><b>${a.h}</b><span class="note" style="display:block">${a.net} · ${a.fol} seguidores</span></span><button type="button" class="x" data-actor-close aria-label="Fechar">×</button></div><p>${esc(a.say)}</p><div class="ctl" style="justify-content:space-between"><span class="chip"><span class="sw" style="background:${GCOL[a.g]}"></span>Grupo ${D.g[a.g][0]} · ${esc(D.g[a.g][1])}</span><a class="lnk" href="#mencoes" style="margin:0;font-size:13px">Ver menções →</a></div></div>`})():''}`};
+const opZoom=(f,cx,cy)=>{const nw=Math.min(OPW,Math.max(OPW/6,opZ.w/f)),nh=nw*OPH/OPW;cx=cx??opZ.x+opZ.w/2;cy=cy??opZ.y+opZ.h/2;const rx=(cx-opZ.x)/opZ.w,ry=(cy-opZ.y)/opZ.h;opZ={x:Math.max(0,Math.min(OPW-nw,cx-rx*nw)),y:Math.max(0,Math.min(OPH-nh,cy-ry*nh)),w:nw,h:nh};drawOpMap()};
+const opZoomGroup=i=>{const g=OP[opK].g[i],cx=g[3][0]/100*OPW,cy=g[3][1]/100*OPH,nw=OPW/2.8,nh=nw*OPH/OPW;opZ={x:Math.max(0,Math.min(OPW-nw,cx-nw/2)),y:Math.max(0,Math.min(OPH-nh,cy-nh/2)),w:nw,h:nh};opSel=i;renderOp()};
+document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){const v=z.dataset.zoom;if(v==='in')opZoom(1.6);else if(v==='out')opZoom(1/1.6);else{opZ={x:0,y:0,w:OPW,h:OPH};opActor=null;drawOpMap()}return}
+const zg=e.target.closest('[data-zg]');if(zg){opZoomGroup(+zg.dataset.zg);return}
+const ac=e.target.closest('[data-actor]');if(ac){opActor=+ac.dataset.actor;drawOpMap();return}
+if(e.target.closest('[data-actor-close]')){opActor=null;drawOpMap()}});
+const opMapEl=()=>document.getElementById('opMap');
+document.addEventListener('wheel',e=>{const m=e.target.closest&&e.target.closest('#opMap svg');if(!m)return;e.preventDefault();const rc=m.getBoundingClientRect(),px=opZ.x+(e.clientX-rc.left)/rc.width*opZ.w,py=opZ.y+(e.clientY-rc.top)/rc.height*opZ.h;opZoom(e.deltaY<0?1.25:0.8,px,py)},{passive:false});
+let opDrag=null;
+document.addEventListener('pointerdown',e=>{const m=e.target.closest&&e.target.closest('#opMap svg');if(!m||e.target.closest('[data-actor],[data-g],[data-zg]'))return;opDrag={x:e.clientX,y:e.clientY,z:{...opZ},w:m.getBoundingClientRect().width}});
+document.addEventListener('pointermove',e=>{if(!opDrag)return;const s=opDrag.z.w/opDrag.w,nx=opDrag.z.x-(e.clientX-opDrag.x)*s,ny=opDrag.z.y-(e.clientY-opDrag.y)*s;opZ={...opZ,x:Math.max(0,Math.min(OPW-opZ.w,nx)),y:Math.max(0,Math.min(OPH-opZ.h,ny))};drawOpMap()});
+document.addEventListener('pointerup',()=>{opDrag=null});
+document.addEventListener('keydown',e=>{const a=e.target.closest&&e.target.closest('[data-actor]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();opActor=+a.dataset.actor;drawOpMap()}});
 const renderOp=()=>{const D=OP[opK],SH=opShares(),netN=opNet==='all'?'':chan(opNet).n;
-$('#opTabs').innerHTML=opFollow.map(k=>`<button type="button" role="tab" aria-selected="${k===opK}" data-op="${k}">${OP[k].t}</button>`).join('');
-$('#opPick').hidden=!opPick;
-$('#opTT').innerHTML=OPTT.map(([k,n,v,g])=>`<div class="row ttr"><span><b>${esc(n)}</b><span class="note" style="display:block">${fmt(v)} menções · ${fmt(OP[k].n)} perfis opinando</span></span>${arw('up','g',g+'%')}<span class="ttb"><button type="button" class="btn sm" data-op="${k}">Ver mapa</button><button type="button" class="btn sm${opFollow.includes(k)?' on':''}" data-follow="${k}" aria-pressed="${opFollow.includes(k)}">${opFollow.includes(k)?'Seguindo':'+ Seguir'}</button></span></div>`).join('');
-$('#opNets').innerHTML=[['all','Todas as redes'],...OPNETS.map(k=>[k,chan(k).n])].map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===opNet}" data-opnet="${k}">${n}</button>`).join('');
+const tmx=Math.max(...OPTT.map(t=>t[2])),tmn=Math.min(...OPTT.map(t=>t[2]));
+$('#opCloud').innerHTML=OPTT.map(([k,n,v,g])=>{const f=15+Math.round(Math.sqrt((v-tmn)/(tmx-tmn))*17);return`<button type="button" role="radio" aria-checked="${k===opK}" data-op="${k}" style="font-size:${f}px" title="${fmt(v)} menções · +${g}% · ${fmt(OP[k].n)} perfis opinando">${esc(n)}<sup>+${g}%</sup></button>`}).join('');
+$('#opNetSel').innerHTML=[['all','Todas'],...OPNETS.map(k=>[k,chan(k).n])].map(([k,n])=>`<option value="${k}" ${k===opNet?'selected':''}>${n}</option>`).join('');
 const nv=opNet==='all'?D.n:Math.round(D.n*D.net[opNet][3]/OPNETS.reduce((a,k)=>a+D.net[k][3],0));
 $('#opMeta').textContent=`${fmt(nv)} perfis opinando${netN?' no '+netN:''} · ${fmt(D.v)} interações analisadas · ${D.s.length} afirmações`;
 if(opNet==='all')$('#opFind').innerHTML=D.find;else{const w=SH.indexOf(Math.max(...SH)),gw=SH[w]-D.g[w][2];$('#opFind').innerHTML=`<b>No ${netN}, o Grupo ${D.g[w][0]} (${esc(D.g[w][1])}) lidera com ${SH[w]}% dos perfis</b>, ${gw>=0?gw+' pontos acima':(-gw)+' pontos abaixo'} da média de todas as redes.`}
 $('#opWin').innerHTML=`<thead><tr><th>Rede</th><th class="num">Perfis</th><th>Divisão entre grupos</th><th>Quem lidera</th></tr></thead><tbody>${OPNETS.map(k=>{const sh=D.net[k].slice(0,D.g.length),w=sh.indexOf(Math.max(...sh)),tot=OPNETS.reduce((a,j)=>a+D.net[j][3],0);return`<tr class="${opNet===k?'me':''}" data-opnet="${k}" style="cursor:pointer"><td><span class="chip"><span class="sw" style="background:${chan(k).c}"></span>${chan(k).n}</span></td><td class="num">${fmt(Math.round(D.n*D.net[k][3]/tot))}</td><td style="min-width:220px"><div class="stack sm">${sh.map((v,i)=>v?`<span style="width:${v}%;background:${GCOL[i]}" title="Grupo ${D.g[i][0]}: ${v}%"></span>`:'').join('')}</div></td><td><span class="chip" style="white-space:nowrap"><span class="sw" style="background:${GCOL[w]}"></span>Grupo ${D.g[w][0]} · ${sh[w]}%</span></td></tr>`}).join('')}</tbody>`;
 // map
-const W=560,H=360,r=opRnd(opK.length*97+D.n);let dots='',hulls='';
-D.g.forEach((g,i)=>{const cx=g[3][0]/100*W,cy=g[3][1]/100*H,cnt=Math.round(SH[i]*2.6),sx=W*.075,sy=H*.085;
-hulls+=`<ellipse cx="${cx}" cy="${cy}" rx="${sx*2.4}" ry="${sy*2.3}" fill="${GCOL[i]}" fill-opacity="${opSel==null||opSel===i?.07:.02}" stroke="${GCOL[i]}" stroke-opacity="${opSel==null||opSel===i?.5:.15}" stroke-dasharray="4 4" data-g="${i}" class="hull"/>`;
-for(let k=0;k<cnt;k++){const x=cx+opGauss(r)*sx,y=cy+opGauss(r)*sy;dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${GCOL[i]}" fill-opacity="${opSel==null||opSel===i?.75:.15}"/>`}
-hulls+=`<g class="glabel" data-g="${i}" style="cursor:pointer"><rect x="${cx-52}" y="${cy-sy*2.3-26}" width="104" height="22" rx="11" fill="#fff" stroke="${GCOL[i]}"/><text x="${cx}" y="${cy-sy*2.3-11}" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1b25">Grupo ${g[0]} · ${SH[i]}%</text></g>`});
-const PO=OPPOS[opK],mk=(x,y,lab,col,me)=>{const X=x/100*W,Y=y/100*H;return me?`<g><circle cx="${X}" cy="${Y}" r="11" fill="#1a1b25" stroke="#fff" stroke-width="3"/><path d="M${X} ${Y-6}l1.8 3.8 4.2.5-3.1 2.9.8 4.2-3.7-2.1-3.7 2.1.8-4.2-3.1-2.9 4.2-.5z" fill="#fff"/><rect x="${X+14}" y="${Y-12}" width="${lab.length*8+22}" height="24" rx="12" fill="#1a1b25"/><text x="${X+25}" y="${Y+4}" font-size="12" font-weight="700" fill="#fff">${lab}</text></g>`:`<g opacity=".9"><rect x="${X-5}" y="${Y-5}" width="10" height="10" transform="rotate(45 ${X} ${Y})" fill="#fff" stroke="${col}" stroke-width="2"/><text x="${X+9}" y="${Y+4}" font-size="11" fill="#414552">${lab}</text></g>`};
-const marks=PO.p.map((q,i)=>mk(q[0],q[1],['Parl. A','Parl. B','Parl. C'][i],'#414552')).join('')+mk(PO.me[0],PO.me[1],'Você','#1a1b25',1);
-$('#opMap').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa de opiniões com ${D.g.length} grupos; sua conta está marcada como Você">${hulls}${dots}${marks}</svg>`;
+drawOpMap();
+const PO=OPPOS[opK];
 const dist=D.g.map(g=>Math.hypot(g[3][0]-PO.me[0],g[3][1]-PO.me[1])),near=dist.indexOf(Math.min(...dist)),aff=Math.max(40,Math.round(100-dist[near]*2.2));
 $('#opMe').innerHTML=`<div class="h"><span class="youdot" aria-hidden="true">★</span><b>Onde você está</b><span class="chip" style="white-space:nowrap"><span class="sw" style="background:${GCOL[near]}"></span>Grupo ${D.g[near][0]} · afinidade ${aff}%</span></div><p>${esc(PO.why)}</p>`;
 $('#opLeg').innerHTML=D.g.map((g,i)=>`<span class="chip"><span class="sw" style="background:${GCOL[i]}"></span>Grupo ${g[0]}: ${esc(g[1])}</span>`).join('')+'<span class="chip"><span class="youdot sm" aria-hidden="true">★</span>Você</span><span class="chip"><span class="dia" aria-hidden="true"></span>Concorrentes</span>';
@@ -1466,11 +1522,11 @@ renderVote()};
 const renderVote=()=>{const D=OP[opK],st=D.s[opVoteI%D.s.length];
 $('#opVote').innerHTML=`<div class="vcard"><span class="note">${esc(D.t)} · afirmação ${opVoteI%D.s.length+1} de ${D.s.length}</span><p class="vq">${esc(st[0])}</p><div class="vbtns"><button type="button" class="btn vy" data-vote="ag">Concordo</button><button type="button" class="btn vn" data-vote="ds">Discordo</button><button type="button" class="btn" data-vote="ps">Passo / não sei</button></div><p class="note">Participantes também podem escrever uma nova afirmação; ela entra para votação depois de moderada.</p></div>`};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-follow]');if(f){const k=f.dataset.follow;if(opFollow.includes(k)){if(opFollow.length>1){opFollow=opFollow.filter(x=>x!==k);if(opK===k)opK=opFollow[0];toast('Você deixou de seguir '+OP[k].t+'.')}}else{opFollow.push(k);toast('Agora você segue '+OP[k].t+'.')}renderOp();return}
-const n=e.target.closest('[data-opnet]');if(n){opNet=n.dataset.opnet;renderOp();return}
-const t=e.target.closest('[data-op]');if(t){opK=t.dataset.op;if(!opFollow.includes(opK))opFollow.push(opK);opSel=null;opVoteI=0;renderOp();return}
+const n=e.target.closest('[data-opnet]');if(n){opNet=n.dataset.opnet;opActor=null;renderOp();return}
+const t=e.target.closest('[data-op]');if(t){opK=t.dataset.op;opZ={x:0,y:0,w:OPW,h:OPH};opActor=null;if(!opFollow.includes(opK))opFollow.push(opK);opSel=null;opVoteI=0;renderOp();return}
 const g=e.target.closest('#v-opinioes [data-g]');if(g){const i=+g.dataset.g;opSel=opSel===i?null:i;renderOp();return}
 const v=e.target.closest('[data-vote]');if(v){toast(v.dataset.vote==='ag'?'Voto registrado: concordo.':v.dataset.vote==='ds'?'Voto registrado: discordo.':'Voto registrado: passo.');opVoteI++;renderVote()}});
-$('#opNew').onclick=()=>{opPick=!opPick;renderOp()};
+$('#opNetSel').onchange=e=>{opNet=e.target.value;opActor=null;renderOp()};
 $('#opShare').onclick=()=>toast('Link da consulta copiado: escuta.app/c/'+opK);
 renderOp();
 
