@@ -759,7 +759,7 @@ const items=[
 ['Engajamento','5,2%',arw('up','g','0,4 p.p.'),'4,8%',ser(4.8,0.08),ser(4.8,0),'#audiencia'],
 ['Saldo de sentimento',S.crisis?'+20':'+40',S.crisis?arw('down','b','20'):arw('up','g','6'),S.crisis?'+40':'+34',S.crisis?[34,36,37,38,40,41,40,39,40,38,30,20]:ser(34,0.18),ser(34,0),'#pautas']];
 const spk=(c,p)=>{const all=[...c,...p],mx=Math.max(...all),mn=Math.min(...all);const pt=v=>v.map((y,i)=>`${(i*200/(v.length-1)).toFixed(1)},${(52-(y-mn)/(mx-mn||1)*46).toFixed(1)}`).join(' ');return`<svg class="spk" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pt(p)}" fill="none" stroke="#c0c8d2" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/><polyline points="${pt(c)}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`};
-$('#kpis').innerHTML=items.map(k=>`<a class="kpi" href="${k[6]}" style="color:inherit;text-decoration:none"><div class="top2"><span class="d">${k[0]}</span>${k[2]}</div><div class="v">${k[1]}</div><div class="prev">${k[3]} no período anterior</div>${spk(k[4],k[5])}<div class="foot" style="justify-content:flex-end"><span>Ver detalhe</span></div></a>`).join('');
+$('#kpis').innerHTML=items.map(k=>`<a class="kpi" href="${k[6]}" style="color:inherit;text-decoration:none"><div class="top2"><span class="d">${k[0]}</span>${k[2]}</div><div class="v">${k[1]}</div></a>`).join('');
 $('#nPed').textContent=PED.filter(p=>p.st===0).length;$('#nAl').textContent=S.alerts;$('#nAl').style.display=S.alerts?'':'none'};
 
 /* home extras */
