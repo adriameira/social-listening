@@ -596,11 +596,18 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:700px){.opx-net{position:static;align-self:flex-end}}
 .opx-mapw .opx-h{align-items:center}.opx-mapw .opx-h>div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .opsearch{max-width:320px;flex:1 1 240px;background:#fff;border:1px solid #d5dbe1;margin:0}
-.opask{width:100%;max-width:860px;margin-top:28px}
-.opask .chipsq button[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.opask .chipsq button[aria-checked=true] .gr{color:#b8f5a0}
+.opask{width:100%;max-width:860px;margin-top:4px}
+.opchips{justify-content:center;max-width:860px;width:100%;margin-top:2px}
+.opchips button[aria-checked=true]{border-color:var(--ink);color:var(--ink);background:#fff;font-weight:600}
+.opmf{display:flex;gap:8px;align-items:center;flex:1 1 360px;justify-content:flex-end}
 .opask .gr{font-size:11px;font-weight:600;color:var(--goodtx)}
 .opchl{align-self:center;margin-right:2px}
+.opprof{gap:4px}.opprof label{cursor:pointer}
+.opprof input{border:0;background:transparent;font-weight:600;color:var(--acc);font-size:13px;min-height:26px;width:170px;outline:0;padding:0 2px}
+.opprof input::placeholder{color:var(--acc);opacity:1}
+.opprof input::-webkit-search-cancel-button{display:none}
+.opprof:focus-within{border-style:solid;border-color:var(--acc)}
+.pclear{border:0;background:none;font-size:16px;line-height:1;color:var(--mute);padding:0 2px}
 </style>
 </head>
 <body>
@@ -742,16 +749,16 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div class="ph"><div><h1>Mapa de opiniões</h1><p class="sub">Opiniões extraídas das redes sociais e agrupadas por afinidade. Escolha um tema em alta para ver os grupos, o consenso e quem lidera em cada rede.</p></div></div>
 <div class="card opx">
 <div class="opx-top">
-<label class="pill pillsel opx-net">Rede <select id="opNetSel" aria-label="Rede"></select></label>
 <form class="ask opask" id="opAsk" autocomplete="off">
 <label for="opAskIn" class="sr">Tema ou hashtag para o mapa</label>
 <div class="askrow"><span class="spark sm" aria-hidden="true"></span><input id="opAskIn" type="text" placeholder="Sobre qual tema você quer ver as opiniões? Digite um tema ou #hashtag…"></div>
-<div class="askbar"><div class="chipsq" id="opCloud" role="radiogroup" aria-label="Temas em alta"></div><button type="submit" class="send" aria-label="Ver mapa do tema"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
+<div class="askbar" style="justify-content:flex-end"><button type="submit" class="send" aria-label="Ver mapa do tema"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
 </form>
+<div class="chipsq opchips" id="opCloud" role="radiogroup" aria-label="Temas em alta"></div>
 </div>
 <div class="opx-find"><span class="eyebrow">Principal achado</span><span id="opFind"></span></div>
 <div class="opgrid">
-<div class="opx-mapw"><div class="opx-h"><div><h2>Mapa</h2><small class="note">cada ponto é um perfil · amplie para ver os atores</small></div><form class="search opsearch" id="opSearch" autocomplete="off" role="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><label for="opQ" class="sr">Buscar perfil no mapa</label><input id="opQ" type="search" list="opQL" placeholder="Buscar perfil no mapa, ex.: @profa.clara"><datalist id="opQL"></datalist></form></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
+<div class="opx-mapw"><div class="opx-h"><div><h2>Mapa</h2><small class="note">cada ponto é um perfil · amplie para ver os atores</small></div><div class="opmf"><label class="pill pillsel">Rede <select id="opNetSel" aria-label="Filtrar mapa por rede"></select></label><form class="pill pillsel opprof" id="opSearch" autocomplete="off" role="search"><label for="opQ">Perfil</label><input id="opQ" type="search" list="opQL" placeholder="Todos"><datalist id="opQL"></datalist><button type="button" class="pclear" id="opQX" aria-label="Limpar filtro de perfil" hidden>×</button></form></div></div><div class="opmap" id="opMap"></div><div class="legend" id="opLeg"></div></div>
 <div><div class="opx-h"><h2>Grupos de opinião</h2><small class="note">clique para destacar</small></div><div class="opme" id="opMe"></div><div class="opgroups" id="opGroups"></div></div>
 </div>
 <div class="opx-sec"><div class="opx-h"><h2>Quem está ganhando em cada rede</h2><small class="note">divisão dos perfis entre os grupos · clique para filtrar</small></div><div class="scroll"><table id="opWin"></table></div></div>
@@ -1523,7 +1530,7 @@ document.addEventListener('pointermove',e=>{if(!opDrag)return;const s=opDrag.z.w
 document.addEventListener('pointerup',()=>{opDrag=null});
 document.addEventListener('keydown',e=>{const a=e.target.closest&&e.target.closest('[data-actor]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();opActor=+a.dataset.actor;drawOpMap()}});
 const renderOp=()=>{const D=OP[opK],SH=opShares(),netN=opNet==='all'?'':chan(opNet).n;
-$('#opCloud').innerHTML='<span class="note opchl">Em alta:</span>'+OPTT.map(([k,n,v,g])=>`<button type="button" role="radio" aria-checked="${k===opK}" data-op="${k}" title="${fmt(v)} menções · +${g}% · ${fmt(OP[k].n)} perfis opinando">${esc(n)} <span class="gr">+${g}%</span></button>`).join('');
+$('#opCloud').innerHTML=OPTT.map(([k,n,v,g])=>`<button type="button" role="radio" aria-checked="${k===opK}" data-op="${k}" title="${fmt(v)} menções · +${g}% · ${fmt(OP[k].n)} perfis opinando">${esc(n)}</button>`).join('');
 $('#opQL').innerHTML=[...new Set(opActors().map(a=>a.h))].concat(['Você','Parlamentar A','Parlamentar B','Parlamentar C']).map(h=>`<option value="${h}">`).join('');
 $('#opNetSel').innerHTML=[['all','Todas'],...OPNETS.map(k=>[k,chan(k).n])].map(([k,n])=>`<option value="${k}" ${k===opNet?'selected':''}>${n}</option>`).join('');
 const nv=opNet==='all'?D.n:Math.round(D.n*D.net[opNet][3]/OPNETS.reduce((a,k)=>a+D.net[k][3],0));
@@ -1547,11 +1554,13 @@ const renderVote=()=>{const D=OP[opK],st=D.s[opVoteI%D.s.length];
 $('#opVote').innerHTML=`<div class="vcard"><span class="note">${esc(D.t)} · afirmação ${opVoteI%D.s.length+1} de ${D.s.length}</span><p class="vq">${esc(st[0])}</p><div class="vbtns"><button type="button" class="btn vy" data-vote="ag">Concordo</button><button type="button" class="btn vn" data-vote="ds">Discordo</button><button type="button" class="btn" data-vote="ps">Passo / não sei</button></div><p class="note">Participantes também podem escrever uma nova afirmação; ela entra para votação depois de moderada.</p></div>`};
 document.addEventListener('click',e=>{const f=e.target.closest('[data-follow]');if(f){const k=f.dataset.follow;if(opFollow.includes(k)){if(opFollow.length>1){opFollow=opFollow.filter(x=>x!==k);if(opK===k)opK=opFollow[0];toast('Você deixou de seguir '+OP[k].t+'.')}}else{opFollow.push(k);toast('Agora você segue '+OP[k].t+'.')}renderOp();return}
 const n=e.target.closest('[data-opnet]');if(n){opNet=n.dataset.opnet;opActor=null;renderOp();return}
-const t=e.target.closest('[data-op]');if(t){opK=t.dataset.op;opZ={x:0,y:0,w:OPW,h:OPH};opActor=null;$('#opQ').value='';if(!opFollow.includes(opK))opFollow.push(opK);opSel=null;opVoteI=0;renderOp();return}
+const t=e.target.closest('[data-op]');if(t){opK=t.dataset.op;opZ={x:0,y:0,w:OPW,h:OPH};opActor=null;$('#opQ').value='';$('#opQX').hidden=true;if(!opFollow.includes(opK))opFollow.push(opK);opSel=null;opVoteI=0;renderOp();return}
 const g=e.target.closest('#v-opinioes [data-g]');if(g){const i=+g.dataset.g;opSel=opSel===i?null:i;renderOp();return}
 const v=e.target.closest('[data-vote]');if(v){toast(v.dataset.vote==='ag'?'Voto registrado: concordo.':v.dataset.vote==='ds'?'Voto registrado: discordo.':'Voto registrado: passo.');opVoteI++;renderVote()}});
 $('#opAsk').onsubmit=e=>{e.preventDefault();const q=$('#opAskIn').value.trim().toLowerCase().replace(/^#/,'');if(!q)return;const hit=OPTT.find(([k,n])=>n.toLowerCase().replace(/^#/,'').includes(q)||OP[k].t.toLowerCase().replace(/^#/,'').includes(q)||q.split(/\s+/).some(w=>w.length>3&&(n+' '+OP[k].t).toLowerCase().includes(w)));if(hit){opK=hit[0];opZ={x:0,y:0,w:OPW,h:OPH};opActor=null;opSel=null;$('#opQ').value='';$('#opAskIn').value='';renderOp();toast('Mapa de opiniões: '+OP[opK].t+'.')}else toast('Ainda não há mapa para "'+$('#opAskIn').value.trim()+'". Ele começa a ser montado quando o tema tiver menções suficientes.')};
-$('#opSearch').onsubmit=e=>{e.preventDefault();opFind($('#opQ').value)};$('#opQ').addEventListener('change',e=>{if(opActors().some(a=>a.h===e.target.value))opFind(e.target.value)});
+$('#opSearch').onsubmit=e=>{e.preventDefault();opFind($('#opQ').value);$('#opQX').hidden=!$('#opQ').value};
+$('#opQ').addEventListener('input',e=>{$('#opQX').hidden=!e.target.value});
+$('#opQX').onclick=()=>{$('#opQ').value='';$('#opQX').hidden=true;opActor=null;opZ={x:0,y:0,w:OPW,h:OPH};renderOp()};$('#opQ').addEventListener('change',e=>{if(opActors().some(a=>a.h===e.target.value)||/^(Você|Parlamentar [ABC])$/.test(e.target.value)){opFind(e.target.value);$('#opQX').hidden=false}});
 $('#opNetSel').onchange=e=>{opNet=e.target.value;opActor=null;renderOp()};
 $('#opShare').onclick=()=>toast('Link da consulta copiado: escuta.app/c/'+opK);
 renderOp();
