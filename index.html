@@ -1268,7 +1268,7 @@ $('#cmpQ').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.dispatchEv
 renderCmp();
 
 const VIEWS=['painel','analises','insights','mencoes','pautas','raio-x','audiencia','campanhas','adversarios'];
-const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));if(v==='analises')requestAnimationFrame(renderAn);if(v==='painel'&&!hiDone){hiDone=true;typeHi()}document.querySelectorAll('.rail a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(a11y(v))draw();$('main').scrollTop=0};
+const route=()=>{const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'painel';VIEWS.forEach(n=>$('#v-'+n).classList.toggle('on',n===v));if(v==='analises')requestAnimationFrame(renderAn);document.querySelectorAll('.rail a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));if(a11y(v))draw();$('main').scrollTop=0};
 const a11y=v=>{document.querySelectorAll('.rail a').forEach(a=>{if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','page')});return v==='painel'};
 addEventListener('hashchange',route);
 renderRules();refresh();renderRX();route();
