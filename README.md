@@ -8,7 +8,7 @@ Protótipo navegável do **Escuta**, uma plataforma de social listening para qua
 
 | Área | O que tem |
 |---|---|
-| Overview | Visão geral (menções, alcance, engajamento, saldo de sentimento), insights, posição frente aos pares e desempenho por rede |
+| Overview | Saudação e cards de menções, alcance, engajamento, saldo de sentimento, insights acionáveis, posição frente aos pares e desempenho por rede |
 | Análises | Brand score em radar, evolução das métricas, tópicos e hashtags em alta, sentimento ao longo do tempo, positivo vs negativo, emoções, top sites e top perfis |
 | Insights | Recomendações de posicionamento e consistência do discurso entre redes |
 | Menções | Colunas por rede e filtro (estilo TweetDeck) ou tabela |
