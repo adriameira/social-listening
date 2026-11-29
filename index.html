@@ -487,18 +487,64 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .bsradar{flex:none;display:flex;flex-direction:column;gap:6px}.bsradar svg{max-width:100%;height:auto;overflow:visible}
 .bsnum{display:flex;align-items:baseline;gap:6px;margin-bottom:4px}.bsnum b{font-size:40px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}.bsnum span{color:var(--mute);font-size:14px}
 .hi{margin:0;min-height:1.2em}.hi .caret{display:inline-block;width:2px;height:.9em;background:var(--acc);margin-left:3px;vertical-align:-.08em;animation:blink 1s step-end infinite}@keyframes blink{50%{opacity:0}}
+
+/* ===== Mix Stripe × Shopify ===== */
+:root{--page:#f1f1f1;--sidebar:#ebebeb;--ink:#303030;--mute:#616161;--line:#e3e3e3;--panel:#f7f7f7;--card-sh:0 0 0 1px rgb(0 0 0/.07),0 1px 0 rgb(0 0 0/.06),0 2px 4px -2px rgb(0 0 0/.06)}
+body{background:var(--page);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+h1,h2,h3{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+.app{grid-template-columns:240px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr)}
+.top{grid-column:1/-1;position:static;background:#1a1a1a;border:0;padding:0 16px 0 20px;height:56px;display:flex;align-items:center;gap:16px;color:#e3e3e3}
+.top .brand{color:#fff;padding:0;font-size:17px;letter-spacing:-.01em;width:204px;flex:none;display:flex;align-items:center;gap:8px}
+.top .brand::before{content:"";width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#7a73ff,#635bff);box-shadow:inset 0 -1px 0 rgb(0 0 0/.25)}
+.top .search{flex:1 1 auto;max-width:520px;margin:0 auto;background:#303030;border:1px solid #4a4a4a;border-radius:10px;color:#b5b5b5;min-height:36px}
+.top .search input{color:#fff}.top .search input::placeholder{color:#a3a3a3}
+.top .search:focus-within{border-color:#8a8a8a;background:#3a3a3a}
+.top select{background:#303030;color:#f1f1f1;border:1px solid #4a4a4a;border-radius:8px;min-height:32px}
+.rail{background:var(--sidebar);border-right:0;padding:12px 10px}
+.rail a{color:#303030;border-radius:8px;font-weight:550}
+.rail a svg{color:#4a4a4a}
+.rail a:hover{background:#e3e3e3}
+.rail a[aria-current=page]{background:#fafafa;color:#1a1a1a;font-weight:650;box-shadow:0 1px 0 rgb(0 0 0/.05)}
+.rail a[aria-current=page] svg{color:var(--acc)}
+.rail .grp{color:#616161}
+.rail .who{border-top:1px solid #d4d4d4}
+main{background:var(--page)}
+.view{max-width:1240px;margin:0 auto;width:100%;box-sizing:border-box;padding-top:24px}
+.card,.kpi,.callout,.callout.big,.callout.ins,.pcard,.dcol,.say,.pv{background:#fff;border:0!important;border-radius:12px;box-shadow:var(--card-sh)}
+.say.me{box-shadow:0 0 0 2px var(--acc),0 1px 0 rgb(0 0 0/.06)}
+.pcard:hover,.kpi:hover{box-shadow:0 0 0 1px rgb(0 0 0/.1),0 4px 10px -4px rgb(0 0 0/.15)}
+.cprev{background:var(--panel);border-radius:12px}
+.ph,.sec{border-bottom:0!important;padding-bottom:0!important}
+.sec h2,.card header h2{font-weight:650}
+h1{font-weight:700;letter-spacing:-.02em}
+.btn{border-radius:8px;border:0;background:#fff;color:#303030;font-weight:600;box-shadow:inset 0 0 0 1px #d4d4d4,inset 0 -1px 0 #b5b5b5;min-height:32px}
+.btn:hover{background:#f7f7f7}
+.btn:active{box-shadow:inset 0 1px 2px rgb(0 0 0/.2)}
+.btn.pri{background:linear-gradient(180deg,#7a73ff 0%,#635bff 100%);color:#fff;box-shadow:inset 0 -1px 0 rgb(0 0 0/.3),inset 0 1px 0 rgb(255 255 255/.25),0 1px 2px rgb(0 0 0/.15)}
+.btn.pri:hover{background:linear-gradient(180deg,#6e66ff 0%,#5248f0 100%)}
+.st,.delta,.badge{border-radius:8px;padding:2px 8px;font-weight:550}
+.st-g,.delta.g{background:#cdfee1;color:#0c5132}
+.st-b,.delta.b{background:#fed1d7;color:#8e0b21}
+.st-n,.delta.n{background:#e3e3e3;color:#303030}
+.st-p{background:#e0f0ff;color:#00527c}.st-y{background:#ffef9d;color:#4f4700}
+.badge.acc{background:#ece9ff;color:var(--acc)}
+.pill{border:0;background:#fff;box-shadow:inset 0 0 0 1px #d4d4d4;border-radius:8px}
+th{background:#f7f7f7!important;color:#616161;font-weight:550}
+.scroll{border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.mtabs,.segc,.mtabs2,#audTabs{border-radius:10px}
+.segc button[aria-pressed=true],.mtabs2 button[aria-selected=true]{background:#1a1a1a;color:#fff}
+.mtabs button[aria-selected=true]{background:#f7f7f7}
+input[type=text],input[type=search]:not(.top input),input[type=datetime-local],.cform select,textarea{border-radius:8px!important;border-color:#8a8a8a33}
+.search:not(.top .search){background:#fff;box-shadow:inset 0 0 0 1px #d4d4d4;border-radius:8px}
+.netc{border-radius:8px}
+.dcol header{background:#fafafa;border-radius:12px 12px 0 0}
+.deck{height:calc(100vh - 176px)}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px auto minmax(0,1fr)}.top .brand{width:auto}.top .ctl{display:none}}
 </style>
 </head>
 <body>
 <div class="app">
-<nav class="rail" aria-label="Seções">
-<div class="brand">Escuta</div>
-<a href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Overview</a><a href="#analises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Análises</a><a href="#insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Insights <span class="new">4</span></a><a href="#mencoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Menções</a><a href="#audiencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.8 2.8 2.7 3 5.5"/></svg>Audiência e perfis</a><a href="#campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7v16L3 13z"/><path d="M7 12v6h4"/></svg>Campanhas</a>
-<div class="grp">Produtos</div><a href="#pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Pautas</a><a href="#raio-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Raio-X</a><a href="#adversarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V10M11 17V4M16 17v-5M21 17V8"/></svg>Comparativo</a>
-<div class="who"><label for="acct" style="display:block;margin-bottom:4px">Conta</label><select id="acct" style="width:100%;background:transparent;color:inherit;border-color:var(--line)"><option>Mandato parlamentar · SP</option><option disabled>Marca de varejo (em breve)</option><option disabled>Prefeitura (em breve)</option><option disabled>Criador de conteúdo (em breve)</option></select><span style="display:block;margin-top:6px">Exemplo de uso · dados simulados</span></div>
-</nav>
-<main>
-<div class="top" id="top">
+<div class="top" id="top"><div class="brand">Escuta</div>
 <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Pesquisar menções, pautas, perfis" aria-label="Pesquisar"></label>
 
 <div class="ctl">
@@ -508,6 +554,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <select id="can"><option value="">Todos</option></select>
 </div>
 </div>
+<nav class="rail" aria-label="Seções">
+<a href="#painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Overview</a><a href="#analises"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Análises</a><a href="#insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Insights <span class="new">4</span></a><a href="#mencoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Menções</a><a href="#audiencia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.3-5.5 6.5-5.5s6 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.8 2.8 2.7 3 5.5"/></svg>Audiência e perfis</a><a href="#campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-7v16L3 13z"/><path d="M7 12v6h4"/></svg>Campanhas</a>
+<div class="grp">Produtos</div><a href="#pautas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Pautas</a><a href="#raio-x"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Raio-X</a><a href="#adversarios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17V10M11 17V4M16 17v-5M21 17V8"/></svg>Comparativo</a>
+<div class="who"><label for="acct" style="display:block;margin-bottom:4px">Conta</label><select id="acct" style="width:100%;background:transparent;color:inherit;border-color:var(--line)"><option>Mandato parlamentar · SP</option><option disabled>Marca de varejo (em breve)</option><option disabled>Prefeitura (em breve)</option><option disabled>Criador de conteúdo (em breve)</option></select><span style="display:block;margin-top:6px">Exemplo de uso · dados simulados</span></div>
+</nav>
+<main>
+
 <div class="view" style="display:flex;padding-bottom:0"><div class="banner" id="banner" role="alert"><span><b>Pico de menções:</b> <span id="banTxt"></span></span><span class="ctl"><a class="btn" href="#mencoes" style="display:inline-flex;align-items:center;text-decoration:none">Ver menções</a><button class="btn" id="banX" type="button">Dispensar</button></span></div></div>
 
 <section class="view" id="v-painel">
