@@ -16,8 +16,6 @@ Protótipo navegável do **Escuta**, uma plataforma de social listening para qua
 | Campanhas | Criação de campanha unificada, com adaptação automática do texto para cada rede |
 | Pautas, Raio-X, Comparativo | Aprofundamento por tema, raio-x de uma publicação e comparação com a concorrência, no geral ou por tema/hashtag |
 
-No topo, **Simular crise** mostra como o produto reage a um pico de menções negativas.
-
 ## Como rodar localmente
 
 É um único arquivo HTML, sem dependências. Abra `index.html` no navegador.
